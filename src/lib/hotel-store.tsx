@@ -28,6 +28,7 @@ import {
   issues as seedIssues,
   reservations as seedReservations,
   staff as seedStaff,
+  checklistTemplateFor,
   wings,
 } from "./mock-data";
 import { detectAnomalies } from "./checklist";
@@ -210,8 +211,15 @@ export function HotelProvider({ children }: { children: ReactNode }) {
       patchRoom(roomId, (r) => {
         const at = nowClock();
         const minutes = r.cleaningStartedAt ? minutesBetween(r.cleaningStartedAt, at) : undefined;
+        // The AI photos decide; the cleaning checklist is filled in from them.
+        const checklist = { ...r.checklist };
+        for (const it of checklistTemplateFor(r.taskType === "reclean" ? "departure" : r.taskType)) {
+          if (!checklist[it.id]) checklist[it.id] = { status: "done", at, ...(it.photo ? { photo: true } : {}) };
+          else if (it.photo && checklist[it.id]?.status === "done") checklist[it.id] = { ...checklist[it.id]!, photo: true };
+        }
         return {
           ...r,
+          checklist,
           status: "inspected" as const,
           rush: false,
           eta: null,
@@ -230,6 +238,8 @@ export function HotelProvider({ children }: { children: ReactNode }) {
               photoBy: actor,
               photo,
               findings: result.findings,
+              redos: result.redos,
+              shotPhotos: result.shotPhotos,
             },
           ],
         };

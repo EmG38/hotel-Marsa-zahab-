@@ -10,6 +10,8 @@ import { useOnline } from "@/lib/use-online";
 import { wings, skipReasons, zoneLabel } from "@/lib/mock-data";
 import { checklistProgress } from "@/lib/checklist";
 import { cn } from "@/lib/utils";
+import { SHOTS, shotPhoto } from "@/lib/ai-inspection";
+import type { Room } from "@/lib/hotel-types";
 import {
   BandTimer,
   GuestLikes,
@@ -175,19 +177,29 @@ function RoomDetail() {
 
           {status === "in_progress" && (
             <div className="mt-4">
-              <BandTimer room={room} />
+              <AiInspectCard
+                room={room}
+                onStart={() => navigate({ to: "/housekeeper/inspect/$roomId", params: { roomId: room.id } })}
+              />
+              <div className="mt-3">
+                <BandTimer room={room} />
+              </div>
               <MinibarRibbon
                 room={room}
                 restocked={progress.list.some(
                   (it) => /minibar|coffee & water/i.test(it.label) && room.checklist[it.id]?.status === "done",
                 )}
               />
-              <div className="mt-3 flex items-center justify-between">
+              <div className="mt-5 flex items-center justify-between">
                 <p className="text-label-sm uppercase text-on-surface-subtle">
                   {t.t("checklist")} · {progress.done}/{progress.total}
                 </p>
                 <p className="text-label-sm text-on-surface-subtle">{progress.percent}%</p>
               </div>
+              <p className="text-label-sm mt-0.5 flex items-center gap-1 text-on-surface-subtle">
+                <Icon name="auto_awesome" size={12} filled className="text-primary" />
+                {t.t("aiChecklistAuto")}
+              </p>
               <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-container">
                 <div
                   className="h-full rounded-full bg-primary transition-all"
@@ -229,7 +241,6 @@ function RoomDetail() {
                               <span className="min-w-0 flex-1">
                                 <span className="text-label block text-on-surface">{it.label}</span>
                                 <span className="text-label-sm flex flex-wrap items-center gap-1.5 text-on-surface-subtle">
-                                  {it.mandatory && !res && <em className="not-italic text-warning">{t.t("required")}</em>}
                                   {it.photo && done && !res?.photo && (
                                     <em className="not-italic font-medium text-error">{t.t("photo")} · {t.t("required")}</em>
                                   )}
@@ -296,37 +307,6 @@ function RoomDetail() {
                 </div>
               ))}
 
-              <button
-                aria-disabled={!progress.canComplete}
-                onClick={() => {
-                  if (progress.canComplete) {
-                    navigate({ to: "/housekeeper/inspect/$roomId", params: { roomId: room.id } });
-                    return;
-                  }
-                  const missing = progress.list.find(
-                    (it) =>
-                      (it.mandatory && room.checklist[it.id]?.status !== "done") ||
-                      (it.photo && room.checklist[it.id]?.status === "done" && !room.checklist[it.id]?.photo),
-                  );
-                  if (missing) toast.warning(`${missing.label} · ${t.t("required")}`);
-                }}
-                className="mt-5 flex w-full items-center justify-center gap-2 hk-card bg-primary py-3.5 text-label font-semibold text-on-primary shadow-soft active:scale-[0.98] aria-disabled:opacity-50"
-              >
-                {progress.canComplete ? (
-                  <>
-                    <Icon name="photo_camera" size={18} filled />
-                    {t.t("aiInspectBtn")}
-                  </>
-                ) : (
-                  `${progress.missingCount} ${t.t("requiredLeft")}`
-                )}
-              </button>
-              {progress.canComplete && (
-                <p className="text-label-sm mt-2 flex items-start gap-1.5 text-on-surface-subtle">
-                  <Icon name="auto_awesome" size={14} filled className="mt-0.5 shrink-0 text-primary" />
-                  {t.t("aiInspectHint")}
-                </p>
-              )}
             </div>
           )}
 
@@ -359,6 +339,36 @@ function RoomDetail() {
             </button>
           )}
 
+          {status === "inspected" && progress.done > 0 && (
+            <div className="mt-4 hk-card bg-surface-container-lowest p-3.5">
+              <div className="flex items-center justify-between">
+                <p className="text-label-sm uppercase text-on-surface-subtle">
+                  {t.t("checklist")} · {progress.done}/{progress.total}
+                </p>
+                <span className="text-label-sm inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                  <Icon name="auto_awesome" size={12} filled />
+                  {t.t("aiChecklistFilled")}
+                </span>
+              </div>
+              <ul className="mt-2 grid grid-cols-1 gap-1">
+                {progress.list.map((it) => {
+                  const done = room.checklist[it.id]?.status === "done";
+                  return (
+                    <li key={it.id} className="text-label-sm flex items-center gap-2 text-on-surface-variant">
+                      <Icon
+                        name={done ? "check_circle" : "block"}
+                        size={15}
+                        filled={done}
+                        className={cn("shrink-0", done ? "text-success" : "text-on-surface-subtle")}
+                      />
+                      <span className="min-w-0 flex-1 truncate">{it.label}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
           <button
             onClick={() =>
               navigate({ to: "/housekeeper/report-issue/$roomId", params: { roomId: room.id } })
@@ -380,5 +390,47 @@ function RoomDetail() {
         </div>
       </div>
     </MobileFrame>
+  );
+}
+
+/** The first thing while cleaning: start the 4-photo AI inspection. */
+function AiInspectCard({ room, onStart }: { room: Room; onStart: () => void }) {
+  const t = useHkT();
+  return (
+    <div className="overflow-hidden rounded-[24px] bg-secondary p-4 text-on-primary shadow-soft">
+      <p className="text-label-sm inline-flex items-center gap-1 font-semibold text-primary">
+        <Icon name="auto_awesome" size={14} filled />
+        {t.t("aiTitle")}
+      </p>
+      <p className="text-title mt-0.5">{t.t("aiFourPhotos")}</p>
+      <ol className="mt-3 grid grid-cols-4 gap-1.5">
+        {SHOTS.map((s, i) => {
+          const photo = shotPhoto(room, s.id);
+          return (
+            <li key={s.id} className="min-w-0">
+              <div className="relative aspect-square overflow-hidden rounded-xl bg-on-primary/10">
+                {photo ? (
+                  <img src={photo} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+                ) : (
+                  <Icon name={s.icon} size={22} className="absolute inset-0 m-auto text-on-primary/60" />
+                )}
+                <span className="absolute left-1 top-1 grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-on-primary">
+                  {i + 1}
+                </span>
+              </div>
+              <p className="text-label-sm mt-1 truncate text-on-primary/80">{t.t(s.shortKey)}</p>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="text-label-sm mt-2 text-on-primary/70">{t.t("aiInspectHint")}</p>
+      <button
+        onClick={onStart}
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3.5 text-label font-semibold text-on-primary active:scale-[0.98]"
+      >
+        <Icon name="photo_camera" size={18} filled />
+        {t.t("aiStartBtn")}
+      </button>
+    </div>
   );
 }

@@ -64,6 +64,10 @@ export interface AiFinding {
   label: string;
   confidence: number;
   source: "photo" | "checklist";
+  /** Which guided photo the point was checked in. */
+  shot?: string;
+  /** False when the AI asked for this point to be redone. */
+  passed?: boolean;
   box?: { x: number; y: number; w: number; h: number } | undefined;
 }
 
@@ -80,6 +84,10 @@ export interface Inspection {
   /** The housekeeper's own photo, when they picked one from the gallery. */
   photo?: string | undefined;
   findings?: AiFinding[];
+  /** Points the housekeeper redid and re-photographed before the room passed. */
+  redos?: number;
+  /** Gallery photos the housekeeper used instead of the guided frames, by shot. */
+  shotPhotos?: Record<string, string>;
 }
 
 export interface Room {
