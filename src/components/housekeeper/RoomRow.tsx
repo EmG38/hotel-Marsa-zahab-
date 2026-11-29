@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import type { Room } from "@/lib/hotel-types";
 import { useHkT, timeAgo } from "@/lib/housekeeper-i18n";
 import { statusDot, statusLabelKey, statusTextTone } from "@/lib/housekeeper-room";
+import { guestJustLeft, isGuestInside } from "@/lib/ai-priority";
 
 /** One room card — shared by Home, the Wing view and the Needs Attention
  * screen. Photo-led like a booking app listing: a full-height thumbnail on
@@ -51,6 +52,30 @@ export function RoomRow({
           >
             <span className="truncate">{t.t(statusLabelKey[room.status])}</span>
           </span>
+          {room.guestAsk && room.status === "dirty" && (
+            <span className="text-label-sm inline-flex items-center gap-1 rounded-full bg-primary px-2 py-1 font-semibold text-on-primary">
+              <Icon name="qr_code_2" size={12} />
+              {t.t("reason_guest_ask")}
+            </span>
+          )}
+          {room.status === "dirty" && isGuestInside(room) && (
+            <span className="text-label-sm inline-flex items-center gap-1 rounded-full bg-on-surface/80 px-2 py-1 font-semibold text-surface">
+              <Icon name="person" size={12} filled />
+              {t.t("guestInsideShort")}
+            </span>
+          )}
+          {room.status === "dirty" && guestJustLeft(room) && (
+            <span className="text-label-sm inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-1 font-semibold text-success">
+              <Icon name="directions_walk" size={12} />
+              {t.t("guestLeftShort")}
+            </span>
+          )}
+          {room.aiAddedAt && room.status === "dirty" && (
+            <span className="text-label-sm inline-flex items-center gap-1 rounded-full bg-info/15 px-2 py-1 font-semibold text-info">
+              <Icon name="auto_awesome" size={12} filled />
+              {t.t("newBadge")}
+            </span>
+          )}
           {room.view === "gulf" && (
             <span className="text-label-sm inline-flex items-center gap-1 rounded-full border border-outline-variant px-2 py-1 text-on-surface-variant">
               <Icon name="waves" size={12} />

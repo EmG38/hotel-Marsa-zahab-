@@ -210,6 +210,82 @@ const dict = {
   aiReadyToast: { en: "Inspected by AI · ready for guests", hi: "AI से निरीक्षित · मेहमानों के लिए तैयार" },
   aiScoreAvg: { en: "Avg AI score", hi: "औसत AI स्कोर" },
   aiScoreShort: { en: "AI score", hi: "AI स्कोर" },
+  /* ── Smart resort: sensors, wristband, AI queue, map ── */
+  room: { en: "Room", hi: "कमरा" },
+  guestInside: { en: "Guest inside, don't knock", hi: "मेहमान अंदर हैं, दस्तक न दें" },
+  guestInsideShort: { en: "Guest inside", hi: "मेहमान अंदर" },
+  guestJustLeft: { en: "Guest just left, room is free", hi: "मेहमान अभी निकले, कमरा खाली है" },
+  guestLeftShort: { en: "Guest just left", hi: "मेहमान निकले" },
+  lockedGuestInside: { en: "Locked · guest inside", hi: "बंद · मेहमान अंदर" },
+  lockedDnd: { en: "Locked · Do Not Disturb", hi: "बंद · परेशान न करें" },
+  presenceSensor: { en: "Presence sensor", hi: "उपस्थिति सेंसर" },
+  tapBand: { en: "Tap your band on the door", hi: "दरवाज़े पर बैंड टैप करें" },
+  holdBand: { en: "Hold your band to the door reader", hi: "बैंड को दरवाज़े के रीडर से लगाएँ" },
+  tappedIn: { en: "Tapped in", hi: "टैप इन" },
+  tappedInHint: { en: "Cleaning timer started", hi: "सफ़ाई टाइमर शुरू" },
+  tappedOut: { en: "Band tapped out", hi: "बैंड टैप आउट" },
+  bandTimer: { en: "Band timer", hi: "बैंड टाइमर" },
+  pairBandTitle: { en: "Pick up a band", hi: "एक बैंड उठाएँ" },
+  pairBandBody: {
+    en: "Take any free band from the dock at the staff entrance and hold it to the back of this phone.",
+    hi: "स्टाफ़ प्रवेश पर डॉक से कोई भी खाली बैंड लें और इसे फ़ोन के पीछे लगाएँ।",
+  },
+  pairing: { en: "Pairing…", hi: "जोड़ रहे हैं…" },
+  bandPaired: { en: "Paired to you for this shift", hi: "इस शिफ्ट के लिए आपसे जुड़ा" },
+  continueBtn: { en: "Continue", hi: "आगे बढ़ें" },
+  holdBandHere: { en: "Hold band here", hi: "बैंड यहाँ लगाएँ" },
+  band: { en: "Band", hi: "बैंड" },
+  sosHold: { en: "Hold 3 seconds for SOS", hi: "SOS के लिए 3 सेकंड दबाएँ" },
+  sosHint: {
+    en: "Sends a silent alert with your location to security and your manager.",
+    hi: "आपकी लोकेशन के साथ सुरक्षा और मैनेजर को चुपचाप अलर्ट भेजता है।",
+  },
+  sosSent: { en: "Help is coming", hi: "मदद आ रही है" },
+  sosSentBody: {
+    en: "Security and your manager have your location. Stay where you are if it is safe.",
+    hi: "सुरक्षा और आपके मैनेजर को आपकी लोकेशन मिल गई है। सुरक्षित हो तो वहीं रहें।",
+  },
+  sosSentAgo: { en: "Alert sent", hi: "अलर्ट भेजा गया" },
+  imSafe: { en: "I'm safe now", hi: "मैं अब सुरक्षित हूँ" },
+  callSecurity: { en: "Call security", hi: "सुरक्षा को कॉल करें" },
+  callingSecurity: { en: "Calling security…", hi: "सुरक्षा को कॉल कर रहे हैं…" },
+  signOffReturnBand: { en: "Sign off · return band", hi: "साइन ऑफ़ · बैंड लौटाएँ" },
+  safety: { en: "Safety", hi: "सुरक्षा" },
+  minibarRestock: { en: "Minibar sensor · restock", hi: "मिनीबार सेंसर · फिर से भरें" },
+  restocked: { en: "Restocked", hi: "भर दिया" },
+  guestLikes: { en: "Guest likes", hi: "मेहमान को पसंद" },
+  staysWord: { en: "stays", hi: "बार ठहरे" },
+  guestAsk_clean_now: { en: "Guest requested cleaning now", hi: "मेहमान ने अभी सफ़ाई माँगी" },
+  guestAsk_towels: { en: "Guest asked for fresh towels", hi: "मेहमान ने नए तौलिए माँगे" },
+  guestAsk_water: { en: "Guest asked for more water", hi: "मेहमान ने और पानी माँगा" },
+  viaRoomQr: { en: "via in-room QR", hi: "कमरे के QR से" },
+  newRoomAdded: { en: "New room added to your list", hi: "आपकी सूची में नया कमरा जुड़ा" },
+  aiBalanced: { en: "AI balanced the team's workload", hi: "AI ने टीम का काम संतुलित किया" },
+  newBadge: { en: "New", hi: "नया" },
+  upNext: { en: "Up next", hi: "अगला" },
+  aiOrdered: { en: "AI ordered", hi: "AI क्रम" },
+  reason_in_progress: { en: "Started · finish it", hi: "शुरू किया · पूरा करें" },
+  reason_guest_ask: { en: "Guest asked", hi: "मेहमान ने माँगा" },
+  reason_arrival: { en: "Arrival waiting", hi: "आगमन इंतज़ार में" },
+  reason_just_left: { en: "Guest just left", hi: "मेहमान निकले" },
+  reason_departure: { en: "Departure", hi: "चेक-आउट" },
+  reason_stayover: { en: "Stayover", hi: "ठहराव" },
+  reason_guest_inside: { en: "Guest inside", hi: "मेहमान अंदर" },
+  reason_dnd: { en: "Do Not Disturb", hi: "परेशान न करें" },
+  reason_done: { en: "Done", hi: "पूरा" },
+  open: { en: "Open", hi: "खोलें" },
+  listView: { en: "List", hi: "सूची" },
+  mapView: { en: "Map", hi: "नक्शा" },
+  myRooms: { en: "My rooms", hi: "मेरे कमरे" },
+  minWalk: { en: "min walk", hi: "मिनट पैदल" },
+  you: { en: "You", hi: "आप" },
+  nextStop: { en: "Next stop", hi: "अगला पड़ाव" },
+  theGulf: { en: "The Gulf", hi: "खाड़ी" },
+  beach: { en: "Beach", hi: "समुद्र तट" },
+  staffEntrance: { en: "Staff entrance", hi: "स्टाफ़ प्रवेश" },
+  allDoneQueue: { en: "All your rooms are done", hi: "आपके सभी कमरे पूरे" },
+  mine: { en: "Mine", hi: "मेरे" },
+  othersRooms: { en: "Other attendants", hi: "अन्य स्टाफ़" },
 } as const;
 
 export type HkDictKey = keyof typeof dict;
@@ -226,6 +302,17 @@ export type HkTranslator = ReturnType<typeof makeHkT>;
 
 export function useHkT(): HkTranslator {
   return makeHkT(useHkLang());
+}
+
+/** For code outside React render (e.g. the store's sensor toasts). */
+export function currentHkT(): HkTranslator {
+  return makeHkT(typeof window === "undefined" ? "en" : read());
+}
+
+/** "3:07" from milliseconds. */
+export function mmss(ms: number) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
 /** Greeting key by local hour, e.g. "goodMorning". */

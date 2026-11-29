@@ -1,5 +1,6 @@
 import type { Room } from "@/lib/hotel-types";
 import type { HkDictKey } from "@/lib/housekeeper-i18n";
+import { aiSort } from "@/lib/ai-priority";
 
 export const badgeTone: Record<Room["status"], string> = {
   dirty: "bg-error/10 text-error",
@@ -39,9 +40,7 @@ export const statusPriority: Record<Room["status"], number> = {
   inspected: 3,
 };
 
+/** AI predictive order (see ai-priority.ts): what to clean next first. */
 export function sortByPriority(rooms: Room[]): Room[] {
-  return [...rooms].sort(
-    (a, b) =>
-      statusPriority[a.status] - statusPriority[b.status] || Number(a.number) - Number(b.number),
-  );
+  return aiSort(rooms);
 }

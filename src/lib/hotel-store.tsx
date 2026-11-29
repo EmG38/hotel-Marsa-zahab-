@@ -1,5 +1,16 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { toast } from "sonner";
 import type {
+  GuestAskKind,
   GuestRequest,
   GuestRequestStatus,
   Issue,
@@ -17,9 +28,24 @@ import {
   issues as seedIssues,
   reservations as seedReservations,
   staff as seedStaff,
+  wings,
 } from "./mock-data";
 import { detectAnomalies } from "./checklist";
 import type { AiResult } from "./ai-inspection";
+import {
+  consume,
+  emptySmart,
+  loadSmart,
+  makeEvent,
+  minibarLine,
+  pickBandId,
+  roomPlace,
+  saveSmart,
+  seedSmart,
+  type SmartEvent,
+  type SmartState,
+} from "./smart-engine";
+import { currentHkT } from "./housekeeper-i18n";
 
 function nowClock() {
   return new Date().toTimeString().slice(0, 5);
@@ -47,7 +73,8 @@ interface HotelState {
   /** Set by global search to ask Check-In to pre-select a reservation on next render. */
   focusReservationId: string | null;
   setFocusReservationId: (id: string | null) => void;
-  /** Which housekeeper is "signed in" on the mobile app preview (shared-device style, no password). */
+  /** Which housekeeper is "signed in" on the mobile app preview (shared-device style, no password).
+   * Signing out (null) returns the paired wristband to the dock. */
   currentStaffId: string | null;
   setCurrentStaffId: (id: string | null) => void;
   roomById: (id: string | null) => Room | undefined;
@@ -91,24 +118,92 @@ interface HotelState {
     status: GuestRequestStatus,
     assignedTo?: string | null,
   ) => void;
+  /** ── Smart resort layer (sensors, wristband, SOS, AI assignment) ── */
+  smart: SmartState;
+  events: SmartEvent[];
+  /** Pairs a shared band from the staff-entrance dock to this housekeeper. */
+  pairBand: (staffId: string) => string;
+  /** Band tapped on the door reader: starts the cleaning timer. */
+  tapIn: (roomId: string, staffId: string) => void;
+  raiseSos: (staffId: string) => void;
+  markSafe: () => void;
 }
 
 const HotelContext = createContext<HotelState | null>(null);
 
 export function HotelProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<Role>("manager");
-  const [rooms, setRooms] = useState<Room[]>(() => buildRooms());
+  const [baseRooms, setRooms] = useState<Room[]>(() => buildRooms());
   const [staff] = useState<Staff[]>(seedStaff);
   const [issues, setIssues] = useState<Issue[]>(seedIssues);
   const [reservations, setReservations] = useState<Reservation[]>(seedReservations);
   const [guestRequests, setGuestRequests] = useState<GuestRequest[]>(seedGuestRequests);
   const [focusRoomId, setFocusRoomId] = useState<string | null>(null);
   const [focusReservationId, setFocusReservationId] = useState<string | null>(null);
-  const [currentStaffId, setCurrentStaffId] = useState<string | null>(null);
+  const [currentStaffId, setStaffIdRaw] = useState<string | null>(null);
+  const [smart, setSmart] = useState<SmartState>(emptySmart);
+  const [hydrated, setHydrated] = useState(false);
+
+  // Live layer loads after mount so the server HTML and first paint agree.
+  useEffect(() => {
+    const saved = loadSmart();
+    setSmart(saved ? { ...saved, taps: {} } : seedSmart(baseRooms));
+    setHydrated(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (hydrated) saveSmart(smart);
+  }, [smart, hydrated]);
+
+  /** Rooms with the sensor layer merged in — what every screen reads. */
+  const rooms = useMemo<Room[]>(
+    () =>
+      baseRooms.map((r) => {
+        const added = smart.aiAdded[r.id];
+        return {
+          ...r,
+          attendantId: added ? added.staffId : r.attendantId,
+          presence: smart.presence[r.id],
+          minibarUsed: smart.minibar[r.id],
+          guestAsk: smart.asks[r.id],
+          aiAddedAt: added?.at,
+        };
+      }),
+    [baseRooms, smart.aiAdded, smart.presence, smart.minibar, smart.asks],
+  );
+
+  const roomsRef = useRef(rooms);
+  roomsRef.current = rooms;
+  const smartRef = useRef(smart);
+  smartRef.current = smart;
+  const staffById = useCallback((id: string | null) => (id ? staff.find((s) => s.id === id) : undefined), [staff]);
+
+  const log = useCallback((...events: SmartEvent[]) => {
+    setSmart((s) => ({ ...s, events: [...events, ...s.events].slice(0, 200) }));
+  }, []);
 
   const patchRoom = useCallback((roomId: string, patch: (r: Room) => Room) => {
     setRooms((prev) => prev.map((r) => (r.id === roomId ? patch(r) : r)));
   }, []);
+
+  const startCleaning = useCallback(
+    (roomId: string, actor: string) => {
+      patchRoom(roomId, (r) => ({
+        ...r,
+        status: "in_progress",
+        attendantId: r.attendantId ?? actor,
+        cleaningStartedAt: nowClock(),
+        lastUpdated: nowClock(),
+      }));
+      setSmart((s) => {
+        if (!s.asks[roomId]) return s;
+        const asks = { ...s.asks };
+        delete asks[roomId];
+        return { ...s, asks };
+      });
+    },
+    [patchRoom],
+  );
 
   const completeAiInspection = useCallback(
     (roomId: string, actor: string, result: AiResult, photo?: string) => {
@@ -139,9 +234,271 @@ export function HotelProvider({ children }: { children: ReactNode }) {
           ],
         };
       });
+      // Band taps out on the way out; the restock clears the minibar sensor.
+      const room = roomsRef.current.find((r) => r.id === roomId);
+      const who = staffById(actor);
+      setSmart((s) => {
+        const taps = { ...s.taps };
+        const tap = taps[roomId];
+        delete taps[roomId];
+        const minibar = { ...s.minibar };
+        const had = minibar[roomId];
+        delete minibar[roomId];
+        const asks = { ...s.asks };
+        delete asks[roomId];
+        const events: SmartEvent[] = [];
+        if (tap) {
+          const mins = Math.max(1, Math.round((Date.now() - tap.at) / 60_000));
+          events.push(
+            makeEvent("band.tap_out", `${who?.name ?? "Housekeeper"} tapped out of Room ${room?.number} after ${mins} min`, {
+              room,
+              staff: who,
+            }),
+          );
+        }
+        if (had?.length) {
+          events.push(
+            makeEvent("minibar.restocked", `Room ${room?.number} minibar restocked: ${minibarLine(had)}`, {
+              room,
+              staff: who,
+            }),
+          );
+        }
+        return { ...s, taps, minibar, asks, events: [...events, ...s.events].slice(0, 200) };
+      });
     },
-    [patchRoom],
+    [patchRoom, staffById],
   );
+
+  const setCurrentStaffId = useCallback(
+    (id: string | null) => {
+      if (id === null) {
+        setSmart((s) => {
+          if (!s.band) return s;
+          const who = staffById(s.band.staffId);
+          return {
+            ...s,
+            band: null,
+            events: [
+              makeEvent("band.returned", `${who?.name ?? "Housekeeper"} returned band ${s.band.bandId} to the dock`, {
+                staff: who,
+              }),
+              ...s.events,
+            ].slice(0, 200),
+          };
+        });
+      }
+      setStaffIdRaw(id);
+    },
+    [staffById],
+  );
+
+  const pairBand = useCallback(
+    (staffId: string) => {
+      const bandId = pickBandId();
+      const who = staffById(staffId);
+      setSmart((s) => ({
+        ...s,
+        band: { bandId, staffId, pairedAt: Date.now() },
+        events: [
+          makeEvent("band.paired", `Band ${bandId} paired to ${who?.name ?? "housekeeper"} at the staff entrance`, {
+            staff: who,
+          }),
+          ...s.events,
+        ].slice(0, 200),
+      }));
+      return bandId;
+    },
+    [staffById],
+  );
+
+  const tapIn = useCallback(
+    (roomId: string, staffId: string) => {
+      const room = roomsRef.current.find((r) => r.id === roomId);
+      const who = staffById(staffId);
+      startCleaning(roomId, staffId);
+      setSmart((s) => ({
+        ...s,
+        taps: { ...s.taps, [roomId]: { roomId, staffId, at: Date.now() } },
+        events: [
+          makeEvent("band.tap_in", `${who?.name ?? "Housekeeper"} tapped in · Room ${room?.number} · cleaning started`, {
+            room,
+            staff: who,
+          }),
+          ...s.events,
+        ].slice(0, 200),
+      }));
+    },
+    [startCleaning, staffById],
+  );
+
+  const raiseSos = useCallback(
+    (staffId: string) => {
+      const who = staffById(staffId);
+      const mine = roomsRef.current.filter((r) => r.attendantId === staffId);
+      const tapRoomId = Object.values(smartRef.current.taps).find((t) => t.staffId === staffId)?.roomId;
+      const room =
+        mine.find((r) => r.id === tapRoomId) ?? mine.find((r) => r.status === "in_progress") ?? mine[0];
+      setSmart((s) => ({
+        ...s,
+        sos: { staffId, roomId: room?.id ?? null, at: Date.now(), status: "active" },
+        events: [
+          makeEvent("sos.raised", `SOS · ${who?.name ?? "Housekeeper"} · ${roomPlace(room)}`, { room, staff: who }),
+          ...s.events,
+        ].slice(0, 200),
+      }));
+    },
+    [staffById],
+  );
+
+  const markSafe = useCallback(() => {
+    setSmart((s) => {
+      if (!s.sos) return s;
+      const who = staffById(s.sos.staffId);
+      return {
+        ...s,
+        sos: { ...s.sos, status: "safe" },
+        events: [makeEvent("sos.safe", `${who?.name ?? "Housekeeper"} marked themselves safe`, { staff: who }), ...s.events].slice(0, 200),
+      };
+    });
+  }, [staffById]);
+
+  /* ───────────────────────── Event engine ─────────────────────────
+   * Timed, believable sensor events while a housekeeper is signed in: a guest
+   * asks for cleaning from the in-room QR, a stayover guest leaves (minibar
+   * sensors log what was taken), the AI auto-assignment adds a room, and
+   * guests come and go around the resort following the daily curve. */
+  useEffect(() => {
+    if (!hydrated || !currentStaffId) return;
+    const staffId = currentStaffId;
+    const me = staffById(staffId);
+    const mine = () => roomsRef.current.filter((r) => r.attendantId === staffId);
+    const t = () => currentHkT();
+
+    const guestLeaves = (room: Room, notify: boolean) => {
+      const items = consume(Number(room.number) + new Date().getMinutes());
+      setSmart((s) => ({
+        ...s,
+        presence: { ...s.presence, [room.id]: { state: "out", since: Date.now() } },
+        minibar: { ...s.minibar, [room.id]: [...(s.minibar[room.id] ?? []), ...items] },
+        events: [
+          makeEvent("minibar.consumed", `Room ${room.number} minibar: ${minibarLine(items)} taken`, { room }),
+          makeEvent("presence.left", `Guest left Room ${room.number}`, { room }),
+          ...s.events,
+        ].slice(0, 200),
+      }));
+      if (notify)
+        toast.success(`${t().t("room")} ${room.number} · ${t().t("guestJustLeft")}`, {
+          description: `${t().t("presenceSensor")} · ${t().t("minibarRestock")}: ${minibarLine(items)}`,
+          duration: 6000,
+        });
+    };
+
+    const guestReturns = (room: Room) => {
+      setSmart((s) => ({
+        ...s,
+        presence: { ...s.presence, [room.id]: { state: "in", since: Date.now() } },
+        events: [makeEvent("presence.returned", `Guest back in Room ${room.number}`, { room }), ...s.events].slice(0, 200),
+      }));
+    };
+
+    const fireLeft = () => {
+      const c = mine().filter((r) => r.status === "dirty" && r.presence?.state === "in" && !r.flags.includes("dnd"));
+      const room = c[0] ?? mine().find((r) => r.status === "dirty" && r.occupancy === "occupied" && !r.presence);
+      if (room) guestLeaves(room, true);
+    };
+
+    const fireAsk = (kind: GuestAskKind) => {
+      const c = mine().filter((r) => r.status === "dirty" && !r.guestAsk && !r.flags.includes("dnd"));
+      const free = c.filter((r) => r.presence?.state !== "in");
+      // A guest inside who presses "clean my room now" is on the way out.
+      const room = free.find((r) => r.occupancy === "occupied") ?? free[0] ?? c[0];
+      if (!room) return;
+      setSmart((s) => ({
+        ...s,
+        presence:
+          room.presence?.state === "in"
+            ? { ...s.presence, [room.id]: { state: "out", since: Date.now() } }
+            : s.presence,
+        asks: { ...s.asks, [room.id]: { kind, at: Date.now() } },
+        events: [
+          makeEvent("guest.request", `Guest in Room ${room.number}: ${kind.replace("_", " ")} (in-room QR)`, { room }),
+          ...s.events,
+        ].slice(0, 200),
+      }));
+      toast.warning(`${t().t("room")} ${room.number} · ${t().t(`guestAsk_${kind}`)}`, {
+        description: `${t().t("viaRoomQr")} · ${t().t("upNext")}`,
+        duration: 6000,
+      });
+    };
+
+    const fireAssign = () => {
+      const myWings = new Set(mine().map((r) => r.wing));
+      const open = roomsRef.current.filter(
+        (r) => !r.attendantId && r.status === "dirty" && !r.flags.includes("ooo") && !r.flags.includes("oos"),
+      );
+      // Prefer the same wing, and a stayover with the guest still inside, so
+      // the presence sensor can free it up later in the shift.
+      const room =
+        open.find((r) => myWings.has(r.wing) && r.presence?.state === "in") ??
+        open.find((r) => r.presence?.state === "in") ??
+        open.find((r) => myWings.has(r.wing)) ??
+        open[0];
+      if (!room) return;
+      setSmart((s) => ({
+        ...s,
+        aiAdded: { ...s.aiAdded, [room.id]: { staffId, at: Date.now() } },
+        events: [
+          makeEvent("ai.assigned", `AI added Room ${room.number} to ${me?.name ?? "housekeeper"} to balance ${wings[room.wing].name}`, {
+            room,
+            staff: me,
+          }),
+          ...s.events,
+        ].slice(0, 200),
+      }));
+      toast.info(t().t("newRoomAdded"), {
+        description: `${t().t("room")} ${room.number} · ${wings[room.wing].name} · ${t().t("aiBalanced")}`,
+        duration: 6000,
+      });
+    };
+
+    /** Guests elsewhere in the resort: silent, feeds the dashboard. */
+    const ambient = () => {
+      const h = new Date().getHours();
+      const pLeave = h >= 8 && h < 12 ? 0.75 : h >= 16 && h < 20 ? 0.25 : 0.5;
+      const others = roomsRef.current.filter(
+        (r) => r.attendantId !== staffId && r.occupancy === "occupied" && r.status !== "in_progress",
+      );
+      const leaving = Math.random() < pLeave;
+      const pool = others.filter((r) => (leaving ? r.presence?.state !== "out" : r.presence?.state === "out"));
+      const room = pool[Math.floor(Math.random() * pool.length)];
+      if (!room) return;
+      if (leaving) guestLeaves(room, false);
+      else guestReturns(room);
+    };
+
+    const ids: number[] = [];
+    const at = (ms: number, fn: () => void) => ids.push(window.setTimeout(fn, ms));
+    at(12_000, fireAssign);
+    at(30_000, () => fireAsk("clean_now"));
+    at(50_000, fireLeft);
+    const loop = window.setInterval(() => {
+      const r = Math.random();
+      if (r < 0.3) fireLeft();
+      else if (r < 0.5) fireAsk(Math.random() < 0.5 ? "towels" : "water");
+      else if (r < 0.6) fireAssign();
+      else {
+        const back = mine().filter((x) => x.status === "dirty" && x.presence?.state === "out" && !x.guestAsk);
+        if (back[0] && Math.random() < 0.3) guestReturns(back[0]);
+      }
+    }, 75_000);
+    const amb = window.setInterval(ambient, 20_000);
+    return () => {
+      ids.forEach(clearTimeout);
+      clearInterval(loop);
+      clearInterval(amb);
+    };
+  }, [hydrated, currentStaffId, staffById]);
 
   const value = useMemo<HotelState>(() => {
     return {
@@ -159,12 +516,20 @@ export function HotelProvider({ children }: { children: ReactNode }) {
       currentStaffId,
       setCurrentStaffId,
       roomById: (id) => (id ? rooms.find((r) => r.id === id) : undefined),
-      staffById: (id) => (id ? staff.find((s) => s.id === id) : undefined),
+      staffById,
       workload: (staffId) =>
         rooms.filter(
           (r) => r.attendantId === staffId && (r.status === "dirty" || r.status === "in_progress"),
         ).length,
-      assignRoom: (roomId, staffId) => patchRoom(roomId, (r) => ({ ...r, attendantId: staffId })),
+      assignRoom: (roomId, staffId) => {
+        patchRoom(roomId, (r) => ({ ...r, attendantId: staffId }));
+        setSmart((s) => {
+          if (!s.aiAdded[roomId]) return s;
+          const aiAdded = { ...s.aiAdded };
+          delete aiAdded[roomId];
+          return { ...s, aiAdded };
+        });
+      },
       setRoomStatus: (roomId, status, note) =>
         patchRoom(roomId, (r) => ({
           ...r,
@@ -210,13 +575,7 @@ export function HotelProvider({ children }: { children: ReactNode }) {
           prev.map((b) => (b.id === reservationId ? { ...b, ...times } : b)),
         ),
 
-      startCleaning: (roomId, actor) =>
-        patchRoom(roomId, (r) => ({
-          ...r,
-          status: "in_progress",
-          attendantId: r.attendantId ?? actor,
-          cleaningStartedAt: nowClock(),
-        })),
+      startCleaning,
 
       toggleChecklistItem: (roomId, itemId) =>
         patchRoom(roomId, (r) => {
@@ -251,6 +610,13 @@ export function HotelProvider({ children }: { children: ReactNode }) {
               : g,
           ),
         ),
+
+      smart,
+      events: smart.events,
+      pairBand,
+      tapIn,
+      raiseSos,
+      markSafe,
     };
   }, [
     role,
@@ -260,10 +626,18 @@ export function HotelProvider({ children }: { children: ReactNode }) {
     reservations,
     guestRequests,
     patchRoom,
+    startCleaning,
     completeAiInspection,
     focusRoomId,
     focusReservationId,
     currentStaffId,
+    setCurrentStaffId,
+    staffById,
+    smart,
+    pairBand,
+    tapIn,
+    raiseSos,
+    markSafe,
   ]);
 
   return <HotelContext.Provider value={value}>{children}</HotelContext.Provider>;
@@ -273,4 +647,14 @@ export function useHotel() {
   const ctx = useContext(HotelContext);
   if (!ctx) throw new Error("useHotel must be used inside HotelProvider");
   return ctx;
+}
+
+/** Live clock for sensor timers ("guest left 3 min ago", band timer). */
+export function useNow(intervalMs = 1000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
 }

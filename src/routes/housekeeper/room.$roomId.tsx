@@ -10,6 +10,13 @@ import { useOnline } from "@/lib/use-online";
 import { wings, skipReasons, zoneLabel } from "@/lib/mock-data";
 import { checklistProgress } from "@/lib/checklist";
 import { cn } from "@/lib/utils";
+import {
+  BandTimer,
+  GuestLikes,
+  MinibarRibbon,
+  PresenceBanners,
+  TapBandButton,
+} from "@/components/housekeeper/SmartRoomBits";
 
 export const Route = createFileRoute("/housekeeper/room/$roomId")({
   component: RoomDetail,
@@ -35,7 +42,6 @@ function RoomDetail() {
     roomById,
     setRoomNote,
     currentStaffId,
-    startCleaning,
     toggleChecklistItem,
     skipChecklistItem,
     attachChecklistPhoto,
@@ -162,22 +168,21 @@ function RoomDetail() {
             </span>
           </div>
 
-          {status === "dirty" && (
-            <button
-              onClick={() => {
-                startCleaning(room.id, actor);
-                toast.success(t.t("startedCleaning"));
-              }}
-              className="mt-4 flex w-full items-center justify-center gap-2 hk-card bg-primary py-3.5 text-label font-semibold text-on-primary shadow-soft active:scale-[0.98]"
-            >
-              {t.t("startCleaning")}
-              <Icon name="check" size={18} />
-            </button>
-          )}
+          <PresenceBanners room={room} />
+          <GuestLikes room={room} />
+
+          {status === "dirty" && <TapBandButton room={room} />}
 
           {status === "in_progress" && (
             <div className="mt-4">
-              <div className="flex items-center justify-between">
+              <BandTimer room={room} />
+              <MinibarRibbon
+                room={room}
+                restocked={progress.list.some(
+                  (it) => /minibar|coffee & water/i.test(it.label) && room.checklist[it.id]?.status === "done",
+                )}
+              />
+              <div className="mt-3 flex items-center justify-between">
                 <p className="text-label-sm uppercase text-on-surface-subtle">
                   {t.t("checklist")} · {progress.done}/{progress.total}
                 </p>

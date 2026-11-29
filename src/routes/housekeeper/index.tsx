@@ -4,7 +4,11 @@ import { useHotel } from "@/lib/hotel-store";
 import type { Room } from "@/lib/hotel-types";
 import { Avatar } from "@/components/ui-kit";
 import { Icon } from "@/components/Icon";
-import { MobileFrame } from "@/components/MobileFrame";
+import { MobileFrame, usePhoneOverlay } from "@/components/MobileFrame";
+import { AccountSheet } from "@/components/housekeeper/AccountSheet";
+import { aiPriority } from "@/lib/ai-priority";
+import { useNow } from "@/lib/hotel-store";
+import type { HkDictKey } from "@/lib/housekeeper-i18n";
 import { HousekeeperNav } from "@/components/housekeeper/HousekeeperNav";
 import { RoomRow } from "@/components/housekeeper/RoomRow";
 import { LoginFlow } from "@/components/housekeeper/LoginFlow";
@@ -79,7 +83,7 @@ function LangToggle() {
 }
 
 function HousekeeperHome() {
-  const { rooms, currentStaffId, setCurrentStaffId, staffById } = useHotel();
+  const { rooms, currentStaffId, staffById } = useHotel();
   const navigate = useNavigate();
   const t = useHkT();
   const online = useOnline();
@@ -134,14 +138,7 @@ function HousekeeperHome() {
             </div>
           )}
           <div className="flex items-center justify-between px-5 pt-3">
-            <button
-              onClick={() => setCurrentStaffId(null)}
-              title={t.t("switchUser")}
-              className="relative"
-            >
-              <Avatar staff={me} size={46} />
-              <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-surface bg-success" />
-            </button>
+            <AvatarButton />
             <div className="flex items-center gap-2">
               <LangToggle />
               <button
@@ -161,6 +158,8 @@ function HousekeeperHome() {
               {total - doneCount} {t.t("roomsWord")} to go
             </h1>
           </div>
+
+          <UpNext />
 
           <button
             onClick={() => navigate({ to: "/housekeeper/summary" })}
@@ -280,7 +279,21 @@ function HousekeeperHome() {
           )}
 
           <div className="px-5 pt-6 pb-32">
-            <p className="text-lg font-semibold tracking-tight text-on-surface">{t.t("allRooms")}</p>
+            <div className="flex items-center justify-between">
+              <p className="text-lg font-semibold tracking-tight text-on-surface">{t.t("allRooms")}</p>
+              <div className="flex rounded-full bg-surface-container p-1">
+                {(["list", "map"] as const).map((v) => (
+                  <button
+                    key={v}
+                    onClick={() => navigate({ to: "/housekeeper/rooms", search: { view: v } })}
+                    className="flex items-center gap-1 rounded-full px-2.5 py-1 text-label-sm font-semibold text-on-surface-variant active:bg-surface-container-lowest"
+                  >
+                    <Icon name={v === "list" ? "view_agenda" : "map"} size={14} />
+                    {t.t(v === "list" ? "listView" : "mapView")}
+                  </button>
+                ))}
+              </div>
+            </div>
             {wingGroups.map(({ wing, total, ready, preview }) => (
               <div key={wing} className="mt-4">
                 <button
@@ -324,5 +337,71 @@ function HousekeeperHome() {
         <HousekeeperNav active="home" />
       )}
     </MobileFrame>
+  );
+}
+
+/** Avatar + paired band; opens the account sheet (band, SOS, sign off). */
+function AvatarButton() {
+  const { currentStaffId, staffById, smart } = useHotel();
+  const overlay = usePhoneOverlay();
+  const t = useHkT();
+  const me = staffById(currentStaffId);
+  if (!me) return null;
+  const band = smart.band?.staffId === me.id ? smart.band : null;
+  return (
+    <button onClick={() => overlay.open(<AccountSheet />)} title={t.t("switchUser")} className="flex items-center gap-2">
+      <span className="relative">
+        <Avatar staff={me} size={46} />
+        <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-surface bg-success" />
+      </span>
+      {band && (
+        <span className="text-label-sm inline-flex items-center gap-1 rounded-full bg-surface-container-lowest px-2.5 py-1 font-semibold text-on-surface shadow-soft">
+          <Icon name="contactless" size={14} filled className="text-primary" />
+          {band.bandId}
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** The AI's pick for the next room, maps-app style "next stop" card. */
+function UpNext() {
+  const { rooms, currentStaffId } = useHotel();
+  const navigate = useNavigate();
+  const t = useHkT();
+  const now = useNow(15_000);
+  const next = sortByPriority(
+    rooms.filter((r) => r.attendantId === currentStaffId && (r.status === "dirty" || r.status === "in_progress")),
+  )[0];
+  if (!next) return null;
+  const reason = aiPriority(next, now).reason;
+  return (
+    <div className="mx-5 mt-5 flex items-center gap-3 rounded-[24px] bg-on-surface p-3 pr-3.5 text-surface shadow-soft">
+      <button
+        onClick={() => navigate({ to: "/housekeeper/room/$roomId", params: { roomId: next.id } })}
+        className="flex min-w-0 flex-1 items-center gap-3 text-left active:opacity-80"
+      >
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-on-primary">
+          <Icon name={reason === "in_progress" ? "cleaning_services" : "auto_awesome"} size={22} filled />
+        </span>
+        <span className="min-w-0">
+          <span className="text-label-sm block uppercase tracking-wide text-surface/60">
+            {t.t("upNext")} · {t.t("aiOrdered")}
+          </span>
+          <span className="block text-lg font-semibold leading-tight">
+            {t.t("room")} {next.number}
+            <span className="ml-1.5 text-label-sm font-normal text-surface/70">{wings[next.wing].name}</span>
+          </span>
+          <span className="text-label-sm block text-primary">{t.t(`reason_${reason}` as HkDictKey)}</span>
+        </span>
+      </button>
+      <button
+        onClick={() => navigate({ to: "/housekeeper/rooms", search: { view: "map" } })}
+        aria-label={t.t("mapView")}
+        className="grid size-11 shrink-0 place-items-center rounded-full bg-surface/15 text-surface active:scale-95"
+      >
+        <Icon name="near_me" size={20} filled />
+      </button>
+    </div>
   );
 }

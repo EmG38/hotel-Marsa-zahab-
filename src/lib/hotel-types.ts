@@ -110,6 +110,40 @@ export interface Room {
   cleaningStartedAt: string | undefined;
   anomalies: CleaningAnomaly[];
   inspections: Inspection[];
+  /** Returning guest's remembered preferences ("Guest likes" ribbon). */
+  guestPrefs?: GuestPrefs | undefined;
+  /* ── Live sensor layer, merged in by the store from the smart engine ── */
+  presence?: RoomPresence | undefined;
+  /** Minibar / amenity items the sensors saw taken since the last restock. */
+  minibarUsed?: MinibarItem[] | undefined;
+  /** In-room QR request from the guest, waiting for the housekeeper. */
+  guestAsk?: GuestAsk | undefined;
+  /** Epoch ms when the AI auto-assignment added this room to the attendant's list. */
+  aiAddedAt?: number | undefined;
+}
+
+export interface GuestPrefs {
+  guest: string;
+  stays: number;
+  likes: string[];
+}
+
+export interface RoomPresence {
+  state: "in" | "out";
+  /** Epoch ms of the last change. */
+  since: number;
+}
+
+export interface MinibarItem {
+  item: string;
+  qty: number;
+}
+
+export type GuestAskKind = "clean_now" | "towels" | "water";
+
+export interface GuestAsk {
+  kind: GuestAskKind;
+  at: number;
 }
 
 export interface Staff {

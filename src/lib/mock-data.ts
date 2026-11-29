@@ -1,6 +1,7 @@
 import type {
   ChecklistItem,
   CleaningZone,
+  GuestPrefs,
   GuestRequest,
   Inspection,
   InspectionPoint,
@@ -289,6 +290,22 @@ function buildChecklistState(taskType: TaskType, fillRatio: number, seed: number
   return state;
 }
 
+/** Returning guests the room "remembers" — shown to the housekeeper as a
+ * "Guest likes" ribbon on the room and its checklist. */
+const RETURNING_GUESTS: GuestPrefs[] = [
+  { guest: "Mr. Al Mansoori", stays: 6, likes: ["Extra pillows", "AC at 22°C", "Dates on arrival"] },
+  { guest: "Ms. Haddad", stays: 3, likes: ["No fragrance", "Hypoallergenic linen"] },
+  { guest: "Mr. Rahman", stays: 4, likes: ["Prayer mat", "Qibla card", "Still water only"] },
+  { guest: "Mrs. Novak", stays: 2, likes: ["Firm pillows", "Blackout curtains closed"] },
+  { guest: "Dr. Kareem", stays: 5, likes: ["Arabic coffee set", "Extra bath towels"] },
+  { guest: "Ms. Lindqvist", stays: 3, likes: ["Feather-free bedding", "Fresh fruit"] },
+];
+
+function prefsFor(seq: number): GuestPrefs | undefined {
+  if (seq % 3 !== 0) return undefined;
+  return RETURNING_GUESTS[seq % RETURNING_GUESTS.length];
+}
+
 export function buildRooms(): Room[] {
   const rooms: Room[] = [];
   for (let wing = 1; wing <= 5; wing++) {
@@ -376,6 +393,7 @@ export function buildRooms(): Room[] {
             : undefined,
         anomalies,
         inspections,
+        guestPrefs: prefsFor(seq),
       });
     }
   }
