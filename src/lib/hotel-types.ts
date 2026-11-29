@@ -41,10 +41,10 @@ export interface ChecklistItemResult {
 }
 
 /** Quality signals computed when a room is marked clean, surfaced to the
- * supervisor only — never shown to the housekeeper. */
+ * manager only — never shown to the housekeeper. */
 export type CleaningAnomaly = "too_fast" | "bulk_tick" | "no_start";
 
-/** Zones the supervisor inspects — a separate, weighted rubric from the
+/** Zones the AI photo inspection scores — a separate, weighted rubric from the
  * housekeeper's own cleaning checklist above. */
 export type InspectionZone = "Bedroom" | "Bathroom" | "Amenities" | "Safety" | "View & Balcony";
 
@@ -57,15 +57,29 @@ export interface InspectionPoint {
   critical: boolean;
 }
 
+/** One point the AI checked, with where it found it on the photo (percent
+ * of the frame) when the point is visible in the room shot. */
+export interface AiFinding {
+  pointId: string;
+  label: string;
+  confidence: number;
+  source: "photo" | "checklist";
+  box?: { x: number; y: number; w: number; h: number } | undefined;
+}
+
 export interface Inspection {
+  /** Always "ai": rooms are inspected by the AI photo check, not a supervisor. */
   by: string;
   at: string;
   score: number;
   result: "passed" | "failed";
   failedPoints: string[];
   note: string | undefined;
-  /** Manager approved remotely from the housekeeper's own photos, without walking the room. */
-  remote: boolean | undefined;
+  /** Who took the inspection photo. */
+  photoBy?: string;
+  /** The housekeeper's own photo, when they picked one from the gallery. */
+  photo?: string | undefined;
+  findings?: AiFinding[];
 }
 
 export interface Room {
@@ -141,17 +155,7 @@ export interface Reservation {
   vip: boolean;
 }
 
-export type Role = "supervisor" | "reception" | "housekeeper";
-
-/** Minimal identity for the Supervisor mobile app's job→face→PIN login —
- * deliberately lighter than Staff, which carries housekeeper performance
- * metrics that don't apply to a supervisor. */
-export interface SupervisorProfile {
-  id: string;
-  name: string;
-  initials: string;
-  shift: "Morning" | "Evening";
-}
+export type Role = "manager" | "reception" | "housekeeper";
 
 export type GuestRequestType = "towels" | "amenities" | "late_checkout" | "housekeeping" | "other";
 

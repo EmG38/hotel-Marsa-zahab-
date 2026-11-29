@@ -19,7 +19,14 @@ type Persona = {
 };
 
 const personas: Persona[] = [
-  { key: "supervisor", role: "supervisor", label: "Supervisor", blurb: "Mobile · floor control", icon: "supervisor_account", to: "/supervisor" },
+  {
+    key: "manager", role: "manager", label: "Manager", blurb: "Desk · board & team", icon: "business_center", to: "/",
+    items: [
+      { to: "/", labelKey: "nav.propertyBoard", icon: "apartment" },
+      { to: "/issues", labelKey: "nav.issues", icon: "build" },
+      { to: "/performance", labelKey: "nav.performance", icon: "insights" },
+    ],
+  },
   {
     key: "reception", role: "reception", label: "Reception", blurb: "Desk · guests & rooms", icon: "concierge", to: "/availability",
     items: [
@@ -29,11 +36,10 @@ const personas: Persona[] = [
     ],
   },
   { key: "housekeeper", role: "housekeeper", label: "Housekeeper", blurb: "Mobile · room tasks", icon: "cleaning_services", to: "/housekeeper" },
-  { key: "manager", label: "Manager", blurb: "Coming soon", icon: "business_center", to: "/manager" },
 ];
 
 function personaActive(p: Persona, pathname: string) {
-  if (p.key === "reception") return p.items!.some((i) => i.to === pathname);
+  if (p.items) return p.items.some((i) => i.to === pathname);
   return pathname === p.to || pathname.startsWith(p.to + "/");
 }
 

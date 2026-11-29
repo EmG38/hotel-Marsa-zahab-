@@ -32,7 +32,7 @@ export const statusMeta: Record<RoomStatus, StatusMeta> = {
     text: "text-warning",
   },
   clean: {
-    label: "Clean, awaiting inspection",
+    label: "Clean, awaiting AI photo",
     short: "Awaiting insp.",
     icon: "search_check",
     dot: "bg-info",

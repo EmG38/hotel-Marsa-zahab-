@@ -20,8 +20,8 @@ export function checklistProgress(room: Room) {
   };
 }
 
-/** Quality signals computed when a room is marked clean — surfaced to the
- * supervisor only, never shown to the housekeeper, same as Abdul's Riwaq. */
+/** Quality signals computed when the AI inspection passes a room — surfaced
+ * to the manager only, never shown to the housekeeper, same as Abdul's Riwaq. */
 export function detectAnomalies(room: Room, minutes: number | undefined): CleaningAnomaly[] {
   const anomalies: CleaningAnomaly[] = [];
   if (room.cleaningStartedAt === undefined) {

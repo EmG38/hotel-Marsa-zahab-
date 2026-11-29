@@ -7,7 +7,7 @@ import { Card, Chip, Select, StatTile } from "@/components/ui-kit";
 import { PageHero } from "@/components/PageHero";
 import { RoomTile } from "@/components/RoomTile";
 import { StatusLegend } from "@/components/StatusLegend";
-import { AssignPanel } from "@/components/supervisor/AssignPanel";
+import { AssignPanel } from "@/components/AssignPanel";
 import { Icon } from "@/components/Icon";
 import { useI18n, useStatusText, useTypeText, useWingName } from "@/lib/i18n";
 
@@ -86,7 +86,7 @@ function PropertyBoard() {
     <>
       <PageHero
         ghostIcon="apartment"
-        eyebrow={t("role.supervisor")}
+        eyebrow={t("role.manager")}
         title={t("pb.title")}
         subtitle={t("pb.subtitle", {
           total: rooms.length,

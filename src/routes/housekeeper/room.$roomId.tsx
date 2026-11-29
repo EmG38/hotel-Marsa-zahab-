@@ -39,7 +39,6 @@ function RoomDetail() {
     toggleChecklistItem,
     skipChecklistItem,
     attachChecklistPhoto,
-    markRoomClean,
   } = useHotel();
   const navigate = useNavigate();
   const t = useHkT();
@@ -49,7 +48,6 @@ function RoomDetail() {
   const [note, setNote] = useState(room?.notes[0] ?? "");
   const [photoItem, setPhotoItem] = useState<string | null>(null);
   const [skipItem, setSkipItem] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     setNote(room?.notes[0] ?? "");
@@ -76,6 +74,7 @@ function RoomDetail() {
   }[status];
 
   const progress = checklistProgress(room);
+  const lastInspection = room.inspections.at(-1);
   const zones = Array.from(new Set(progress.list.map((it) => it.zone)));
 
   function tapItem(itemId: string, needsPhoto: boolean) {
@@ -292,72 +291,67 @@ function RoomDetail() {
                 </div>
               ))}
 
-              {!confirming ? (
-                <button
-                  aria-disabled={!progress.canComplete}
-                  onClick={() => {
-                    if (progress.canComplete) { setConfirming(true); return; }
-                    const missing = progress.list.find(
-                      (it) =>
-                        (it.mandatory && room.checklist[it.id]?.status !== "done") ||
-                        (it.photo && room.checklist[it.id]?.status === "done" && !room.checklist[it.id]?.photo),
-                    );
-                    if (missing) toast.warning(`${missing.label} · ${t.t("required")}`);
-                  }}
-                  className="mt-5 flex w-full items-center justify-center gap-2 hk-card bg-primary py-3.5 text-label font-semibold text-on-primary shadow-soft active:scale-[0.98] aria-disabled:opacity-50"
-                >
-                  {progress.canComplete
-                    ? t.t("markCleanBtn")
-                    : `${progress.missingCount} ${t.t("requiredLeft")}`}
-                </button>
-              ) : (
-                <div className="mt-5 hk-card bg-surface-container-lowest shadow-soft p-3.5">
-                  <p className="text-body font-semibold text-on-surface">{t.t("confirmMarkClean")}</p>
-                  <p className="text-label-sm mt-1 text-on-surface-subtle">
-                    {progress.done} {t.t("itemsDone").toLowerCase()} · {progress.skipped}{" "}
-                    {t.t("skippedWord").toLowerCase()}
-                  </p>
-                  <p className="text-label-sm mt-2 text-on-surface-subtle">
-                    {t.t("supervisorWillBeNotified")}
-                  </p>
-                  <div className="mt-3 flex gap-2">
-                    <button
-                      onClick={() => {
-                        markRoomClean(room.id, actor);
-                        setConfirming(false);
-                        toast.success(t.t("awaitingBanner"));
-                        navigate({ to: "/housekeeper" });
-                      }}
-                      className="flex-1 hk-card bg-primary py-3 text-label font-semibold text-on-primary shadow-soft active:scale-[0.98]"
-                    >
-                      {t.t("confirmMarkCleanBtn")}
-                    </button>
-                    <button
-                      onClick={() => setConfirming(false)}
-                      className="px-3 text-label font-medium text-on-surface-variant"
-                    >
-                      {t.t("cancel")}
-                    </button>
-                  </div>
-                </div>
+              <button
+                aria-disabled={!progress.canComplete}
+                onClick={() => {
+                  if (progress.canComplete) {
+                    navigate({ to: "/housekeeper/inspect/$roomId", params: { roomId: room.id } });
+                    return;
+                  }
+                  const missing = progress.list.find(
+                    (it) =>
+                      (it.mandatory && room.checklist[it.id]?.status !== "done") ||
+                      (it.photo && room.checklist[it.id]?.status === "done" && !room.checklist[it.id]?.photo),
+                  );
+                  if (missing) toast.warning(`${missing.label} · ${t.t("required")}`);
+                }}
+                className="mt-5 flex w-full items-center justify-center gap-2 hk-card bg-primary py-3.5 text-label font-semibold text-on-primary shadow-soft active:scale-[0.98] aria-disabled:opacity-50"
+              >
+                {progress.canComplete ? (
+                  <>
+                    <Icon name="photo_camera" size={18} filled />
+                    {t.t("aiInspectBtn")}
+                  </>
+                ) : (
+                  `${progress.missingCount} ${t.t("requiredLeft")}`
+                )}
+              </button>
+              {progress.canComplete && (
+                <p className="text-label-sm mt-2 flex items-start gap-1.5 text-on-surface-subtle">
+                  <Icon name="auto_awesome" size={14} filled className="mt-0.5 shrink-0 text-primary" />
+                  {t.t("aiInspectHint")}
+                </p>
               )}
             </div>
           )}
 
           {status === "clean" && (
-            <div className="mt-4 flex items-center gap-2 hk-card bg-info/10 px-4 py-3 text-label font-medium text-info">
-              <Icon name="hourglass_top" size={18} filled />
-              {t.t("awaitingBanner")}
-            </div>
+            <button
+              onClick={() => navigate({ to: "/housekeeper/inspect/$roomId", params: { roomId: room.id } })}
+              className="mt-4 flex w-full items-center gap-2 hk-card bg-info/10 px-4 py-3 text-left text-label font-medium text-info active:scale-[0.98]"
+            >
+              <Icon name="photo_camera" size={18} filled />
+              <span className="flex-1">{t.t("awaitingBanner")}</span>
+              <Icon name="chevron_right" size={18} className="rtl-flip" />
+            </button>
           )}
 
           {status === "inspected" && (
-            <div className="mt-4 flex items-center gap-2 hk-card bg-success/10 px-4 py-3 text-label font-medium text-success">
+            <button
+              onClick={() => navigate({ to: "/housekeeper/inspect/$roomId", params: { roomId: room.id } })}
+              className="mt-4 flex w-full items-center gap-2 hk-card bg-success/10 px-4 py-3 text-left text-label font-medium text-success active:scale-[0.98]"
+            >
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-success text-on-primary">
                 <Icon name="check" size={16} />
               </span>
-              {t.t("inspectedBanner")}
-            </div>
+              <span className="flex-1">{t.t("inspectedBanner")}</span>
+              {lastInspection && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-success px-2.5 py-1 text-label-sm font-semibold text-on-primary">
+                  <Icon name="auto_awesome" size={12} filled />
+                  {lastInspection.score}/100
+                </span>
+              )}
+            </button>
           )}
 
           <button

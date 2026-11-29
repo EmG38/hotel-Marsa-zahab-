@@ -11,7 +11,6 @@ import type {
   RoomType,
   RoomView,
   Staff,
-  SupervisorProfile,
   TaskType,
   Wing,
   WingId,
@@ -36,7 +35,7 @@ function seeded(n: number) {
 /**
  * Room attendants (housekeepers). Names reflect the real nationality mix on a Gulf
  * hotel housekeeping floor — majority South/Southeast Asian — rather than the
- * property's local Arab staff, who in practice concentrate at supervisor/front-desk
+ * property's local Arab staff, who in practice concentrate at manager/front-desk
  * level. See "Gulf Workforce Culture Research.md" in the project root.
  */
 export const staff: Staff[] = [
@@ -58,7 +57,7 @@ export const staff: Staff[] = [
     roomsCompleted: 12,
     avgMinutes: 31,
     onTimePct: 84,
-    passRate: 88,
+    passRate: 96,
   },
   {
     id: "s3",
@@ -68,7 +67,7 @@ export const staff: Staff[] = [
     roomsCompleted: 16,
     avgMinutes: 24,
     onTimePct: 97,
-    passRate: 94,
+    passRate: 98,
   },
   {
     id: "s4",
@@ -78,7 +77,7 @@ export const staff: Staff[] = [
     roomsCompleted: 9,
     avgMinutes: 34,
     onTimePct: 78,
-    passRate: 82,
+    passRate: 98,
   },
   {
     id: "s5",
@@ -88,7 +87,7 @@ export const staff: Staff[] = [
     roomsCompleted: 11,
     avgMinutes: 29,
     onTimePct: 88,
-    passRate: 91,
+    passRate: 99,
   },
   {
     id: "s6",
@@ -98,31 +97,20 @@ export const staff: Staff[] = [
     roomsCompleted: 13,
     avgMinutes: 27,
     onTimePct: 90,
-    passRate: 93,
+    passRate: 97,
   },
   {
     id: "s7", name: "Maria Reyes", initials: "MR", shift: "Morning",
-    roomsCompleted: 14, avgMinutes: 26, onTimePct: 92, passRate: 95,
+    roomsCompleted: 14, avgMinutes: 26, onTimePct: 92, passRate: 99,
   },
   {
     id: "s8", name: "Anjali Sharma", initials: "AS", shift: "Morning",
-    roomsCompleted: 12, avgMinutes: 28, onTimePct: 89, passRate: 90,
+    roomsCompleted: 12, avgMinutes: 28, onTimePct: 89, passRate: 98,
   },
   {
     id: "s9", name: "Fatima Noor", initials: "FN", shift: "Evening",
-    roomsCompleted: 10, avgMinutes: 31, onTimePct: 85, passRate: 88,
+    roomsCompleted: 10, avgMinutes: 31, onTimePct: 85, passRate: 96,
   },
-];
-
-/** Supervisors for the mobile Supervisor app's login — local Gulf nationals,
- * matching the management-tier skew noted above. */
-export const supervisors: SupervisorProfile[] = [
-  { id: "sup1", name: "Noura Al Qahtani", initials: "NQ", shift: "Morning" },
-  { id: "sup2", name: "Khalid Al Otaibi", initials: "KO", shift: "Evening" },
-  { id: "sup3", name: "Mariam Al Mansouri", initials: "MM", shift: "Morning" },
-  { id: "sup4", name: "Ahmed Al Harbi", initials: "AH", shift: "Evening" },
-  { id: "sup5", name: "Layla Al Shamsi", initials: "LS", shift: "Morning" },
-  { id: "sup6", name: "Omar Al Dosari", initials: "OD", shift: "Evening" },
 ];
 
 /**
@@ -158,8 +146,8 @@ const statusPool: RoomStatus[] = [
   "inspected",
   "inspected",
   "inspected",
-  "clean",
-  "clean",
+  "in_progress",
+  "dirty",
   "in_progress",
   "in_progress",
   "dirty",
@@ -171,9 +159,9 @@ const taskTypePool: TaskType[] = ["departure", "departure", "stayover"];
 
 /* ───────────────────────── Housekeeper cleaning checklist ─────────────────────────
  * What the housekeeper works through, in order, while actually cleaning — distinct
- * from the supervisor's post-clean inspection rubric below. Departure (checkout) is
+ * from the AI photo inspection rubric below. Departure (checkout) is
  * the full clean; stayover (guest still in-house) is a lighter touch; a re-clean
- * (sent back after a failed inspection) reuses the full departure template. */
+ * (sent back by the manager) reuses the full departure template. */
 
 const item = (
   id: string,
@@ -240,9 +228,9 @@ export const skipReasons = [
   "Other",
 ];
 
-/* ───────────────────────── Supervisor inspection rubric ─────────────────────────
- * A separate, weighted checklist the supervisor uses to pass or fail a room after
- * the housekeeper has marked it clean. A critical point failing auto-fails the
+/* ───────────────────────── AI photo inspection rubric ─────────────────────────
+ * A separate, weighted checklist the AI photo inspection scores after the
+ * housekeeper finishes cleaning. A critical point failing auto-fails the
  * inspection no matter the overall score. */
 
 const pt = (
@@ -337,13 +325,12 @@ export function buildRooms(): Room[] {
         status === "inspected"
           ? [
               {
-                by: seq % 2 === 0 ? "sup1" : "sup2",
+                by: "ai",
                 at: `${10 + (seq % 6)}:${String((seq * 11) % 60).padStart(2, "0")}`,
-                score: 92 + (seq % 8),
+                score: 94 + (seq % 6),
                 result: "passed",
                 failedPoints: [],
                 note: undefined,
-                remote: undefined,
               },
             ]
           : [];
@@ -572,8 +559,8 @@ export const reservations: Reservation[] = [
 ];
 
 export const shiftTotals = {
-  morning: { completed: 42, avgMinutes: 27, onTimePct: 91, passRate: 94, assigned: 46 },
-  evening: { completed: 33, avgMinutes: 30, onTimePct: 85, passRate: 89, assigned: 39 },
+  morning: { completed: 42, avgMinutes: 27, onTimePct: 91, passRate: 98, assigned: 46 },
+  evening: { completed: 33, avgMinutes: 30, onTimePct: 85, passRate: 97, assigned: 39 },
 };
 
 /** Guest-services requests routed to housekeeping — extra amenities, late

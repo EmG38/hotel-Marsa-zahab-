@@ -2,7 +2,7 @@
  * Platform-wide UI strings, English + Urdu. The Housekeeper mobile app keeps
  * its own dictionary (housekeeper-i18n.ts, en/hi/ur) because a shared floor
  * phone picks its language per-device; everything else — the desktop console
- * and the Supervisor mobile app — follows this one.
+ * follows this one.
  */
 export type Lang = "en" | "ur";
 
@@ -10,10 +10,12 @@ export const dict = {
   /* ── Brand & shell ── */
   "app.name": { en: "Marsa Dhahab", ur: "گولڈن سینڈز" },
   "app.tag": { en: "Hotel · Ops", ur: "ہوٹل · آپریشنز" },
-  "role.supervisor": { en: "Supervisor", ur: "نگران" },
+  "role.manager": { en: "Manager", ur: "مینیجر" },
   "role.reception": { en: "Reception", ur: "استقبالیہ" },
   "role.housekeeper": { en: "Housekeeper", ur: "ہاؤس کیپر" },
-  "nav.supervisorApp": { en: "Supervisor App", ur: "نگران ایپ" },
+  "nav.propertyBoard": { en: "Property Board", ur: "پراپرٹی بورڈ" },
+  "nav.issues": { en: "Issues", ur: "مسائل" },
+  "nav.performance": { en: "Performance", ur: "کارکردگی" },
   "nav.availability": { en: "Availability", ur: "دستیابی" },
   "nav.checkIn": { en: "Check-In", ur: "چیک اِن" },
   "nav.reservations": { en: "Reservations", ur: "ریزرویشنز" },
@@ -70,7 +72,7 @@ export const dict = {
   "status.dirty.short": { en: "Dirty", ur: "گندا" },
   "status.in_progress": { en: "In Progress", ur: "صفائی جاری" },
   "status.in_progress.short": { en: "In Prog.", ur: "جاری" },
-  "status.clean": { en: "Clean, awaiting inspection", ur: "صاف، معائنہ باقی" },
+  "status.clean": { en: "Clean, awaiting AI photo", ur: "صاف، AI تصویر باقی" },
   "status.clean.short": { en: "Awaiting insp.", ur: "معائنہ باقی" },
   "status.inspected": { en: "Inspected / Ready", ur: "معائنہ شدہ / تیار" },
   "status.inspected.short": { en: "Ready", ur: "تیار" },
@@ -199,8 +201,8 @@ export const dict = {
   "ci.rushActive": { en: "Rush flag active — remove", ur: "فوری نشان فعال — ہٹائیں" },
   "ci.offerAlternate": { en: "Offer alternate room", ur: "متبادل کمرہ پیش کریں" },
   "ci.rushNote": {
-    en: "Rush flags appear immediately on the supervisor Property Board and inspection queue.",
-    ur: "فوری نشان فوراً نگران کے پراپرٹی بورڈ اور معائنہ قطار میں ظاہر ہوتا ہے۔",
+    en: "Rush flags appear immediately on the housekeeper's phone and the manager's Property Board.",
+    ur: "فوری نشان فوراً ہاؤس کیپر کے فون اور مینیجر کے پراپرٹی بورڈ پر ظاہر ہوتا ہے۔",
   },
   "ci.readyMsg": {
     en: "Room {n} is inspected and ready.",
@@ -216,8 +218,8 @@ export const dict = {
   },
   "ci.checkGuestIn": { en: "Check Guest In", ur: "مہمان کو چیک اِن کریں" },
   "ci.toastRush": {
-    en: "Room {n} flagged Rush — supervisor notified",
-    ur: "کمرہ {n} فوری — نگران کو مطلع کر دیا گیا",
+    en: "Room {n} flagged Rush — housekeeper notified",
+    ur: "کمرہ {n} فوری — ہاؤس کیپر کو مطلع کر دیا گیا",
   },
   "ci.toastCheckedIn": {
     en: "{name} checked in to Room {n}",
@@ -271,52 +273,6 @@ export const dict = {
   },
   "res.expected": { en: "expected", ur: "متوقع" },
 
-  /* ── Inspection Queue (desktop) ── */
-  "insp.title": { en: "Inspection Queue", ur: "معائنہ قطار" },
-  "insp.subtitle": {
-    en: "Rooms cleaned and awaiting your sign-off, rush-flagged rooms first",
-    ur: "صاف شدہ کمرے آپ کی منظوری کے منتظر، فوری کمرے پہلے",
-  },
-  "insp.awaiting": { en: "Awaiting inspection", ur: "معائنہ باقی" },
-  "insp.rushInQueue": { en: "Rush in queue", ur: "قطار میں فوری" },
-  "insp.readyOnProperty": { en: "Ready on property", ur: "تیار کمرے" },
-  "insp.queueClear": { en: "Queue is clear", ur: "قطار خالی ہے" },
-  "insp.queueClearBody": {
-    en: "Every cleaned room has been inspected. New rooms appear here as housekeepers finish.",
-    ur: "تمام صاف کمرے معائنہ ہو چکے۔ نئے کمرے یہاں ظاہر ہوں گے۔",
-  },
-  "insp.cleaned": { en: "cleaned {t}", ur: "صاف ہوا {t}" },
-  "insp.bed": { en: "Bed", ur: "بستر" },
-  "insp.bed.hint": { en: "Linen, pillows, spread", ur: "چادریں، تکیے، بستر" },
-  "insp.bathroom": { en: "Bathroom", ur: "غسل خانہ" },
-  "insp.bathroom.hint": { en: "Fixtures, towels, floor", ur: "فٹنگ، تولیے، فرش" },
-  "insp.amenities": { en: "Amenities", ur: "سہولتیں" },
-  "insp.amenities.hint": { en: "Minibar, kettle, stationery", ur: "منی بار، کیتلی، سٹیشنری" },
-  "insp.general": { en: "General", ur: "عمومی" },
-  "insp.general.hint": { en: "Dusting, floors, windows", ur: "صفائی، فرش، کھڑکیاں" },
-  "insp.rejectPh": {
-    en: "What needs redoing? This note goes back to the housekeeper.",
-    ur: "کیا دوبارہ کرنا ہے؟ یہ نوٹ ہاؤس کیپر کو جائے گا۔",
-  },
-  "insp.areasChecked": { en: "{n} of 4 areas checked", ur: "4 میں سے {n} حصے چیک ہوئے" },
-  "insp.reject": { en: "Reject", ur: "مسترد" },
-  "insp.rejectInProgress": { en: "Reject to In Progress", ur: "واپس جاری پر بھیجیں" },
-  "insp.rejectDirty": { en: "Reject to Dirty", ur: "واپس گندا کریں" },
-  "insp.pass": { en: "Pass inspection", ur: "معائنہ پاس کریں" },
-  "insp.toastBackProgress": {
-    en: "Room {n} sent back to In Progress",
-    ur: "کمرہ {n} واپس جاری پر بھیجا گیا",
-  },
-  "insp.toastBackDirty": {
-    en: "Room {n} sent back to Dirty",
-    ur: "کمرہ {n} واپس گندا کیا گیا",
-  },
-  "insp.noteSent": { en: "Note sent to {name}", ur: "نوٹ {name} کو بھیج دیا گیا" },
-  "insp.toastPassed": {
-    en: "Room {n} passed — ready to sell",
-    ur: "کمرہ {n} پاس — فروخت کے لیے تیار",
-  },
-
   /* ── Issue Triage ── */
   "iss.title": { en: "Issue Triage", ur: "مسائل کی ترتیب" },
   "iss.subtitle": {
@@ -351,8 +307,8 @@ export const dict = {
   /* ── Performance (desktop) ── */
   "perf.title": { en: "Performance", ur: "کارکردگی" },
   "perf.subtitle": {
-    en: "Aggregate shift metrics. No public ranking — per-attendant data is supervisor-only.",
-    ur: "مجموعی شفٹ اعداد۔ کوئی عوامی درجہ بندی نہیں — تفصیل صرف نگران کے لیے۔",
+    en: "Aggregate shift metrics and AI inspection scores. No public ranking — per-attendant data is manager-only.",
+    ur: "مجموعی شفٹ اعداد اور AI معائنہ اسکور۔ کوئی عوامی درجہ بندی نہیں — تفصیل صرف مینیجر کے لیے۔",
   },
   "perf.roomsCompleted": { en: "Rooms completed", ur: "مکمل کمرے" },
   "perf.ofAssigned": { en: "{n}% of assigned", ur: "تفویض شدہ کا {n}٪" },
@@ -363,16 +319,16 @@ export const dict = {
     en: "Against expected ready time",
     ur: "متوقع وقت کے مقابلے میں",
   },
-  "perf.passRate": { en: "Inspection pass rate", ur: "معائنہ پاس شرح" },
-  "perf.passRateHint": { en: "First-pass approvals", ur: "پہلی بار منظوری" },
+  "perf.passRate": { en: "AI inspection pass rate", ur: "AI معائنہ پاس شرح" },
+  "perf.passRateHint": { en: "Passed on first photo", ur: "پہلی تصویر پر پاس" },
   "perf.perAttendant": { en: "Per-attendant detail", ur: "فی ملازم تفصیل" },
   "perf.refOnly": {
     en: "{shift} shift · reference only, not a leaderboard",
     ur: "{shift} شفٹ · صرف حوالہ، درجہ بندی نہیں",
   },
   "perf.supOnly": {
-    en: "Supervisor only — not shown to housekeepers",
-    ur: "صرف نگران — ہاؤس کیپرز کو نہیں دکھایا جاتا",
+    en: "Manager only — not shown to housekeepers",
+    ur: "صرف مینیجر — ہاؤس کیپرز کو نہیں دکھایا جاتا",
   },
   "perf.col.attendant": { en: "Attendant", ur: "ملازم" },
   "perf.col.roomsCompleted": { en: "Rooms completed", ur: "مکمل کمرے" },
@@ -381,117 +337,6 @@ export const dict = {
   "perf.col.passRate": { en: "Pass rate", ur: "پاس شرح" },
   "perf.col.openNow": { en: "Open now", ur: "ابھی کھلے" },
   "perf.minN": { en: "{n} min", ur: "{n} منٹ" },
-
-  /* ── Supervisor mobile app ── */
-  "sup.goodDay": { en: "Good day,", ur: "خوش آمدید،" },
-  "sup.propertyStatus": { en: "Property Status", ur: "پراپرٹی کی صورتحال" },
-  "sup.readyToSell": { en: "rooms ready to sell", ur: "فروخت کے لیے تیار کمرے" },
-  "sup.pctReady": { en: "{n}% of property ready", ur: "پراپرٹی کا {n}٪ تیار" },
-  "sup.needsAction": { en: "Needs Action", ur: "کارروائی درکار" },
-  "sup.awaitingInsp": { en: "Awaiting Insp.", ur: "معائنہ باقی" },
-  "sup.ready": { en: "Ready", ur: "تیار" },
-  "sup.nothingFilter": {
-    en: "Nothing matches this filter",
-    ur: "اس فلٹر سے کچھ نہیں ملا",
-  },
-  "sup.offline": {
-    en: "You're offline — changes are saved here and will sync automatically",
-    ur: "آپ آف لائن ہیں — تبدیلیاں محفوظ ہیں اور خودکار سنک ہوں گی",
-  },
-  "sup.awaitingSignoff": { en: "{n} awaiting sign-off", ur: "{n} منظوری کے منتظر" },
-  "sup.reportedByHk": { en: "Reported by housekeeping", ur: "ہاؤس کیپنگ کی رپورٹ" },
-  "sup.noIssues": {
-    en: "No issues match this filter",
-    ur: "اس فلٹر سے کوئی مسئلہ نہیں",
-  },
-  "sup.clearOos": { en: "Clear OOS", ur: "غیر فعال ہٹائیں" },
-  "sup.clearOoo": { en: "Clear OOO", ur: "ناکارہ ہٹائیں" },
-  "sup.guestRequests": { en: "Guest Requests", ur: "مہمانوں کی درخواستیں" },
-  "sup.shown": { en: "{n} shown", ur: "{n} دکھائے گئے" },
-  "sup.nothingOpen": { en: "Nothing open", ur: "کچھ کھلا نہیں" },
-  "sup.acknowledge": { en: "Acknowledge", ur: "تسلیم کریں" },
-  "sup.markCompleted": { en: "Mark Completed", ur: "مکمل کریں" },
-  "sup.acknowledged": { en: "Acknowledged — Room {n}", ur: "تسلیم — کمرہ {n}" },
-  "sup.completedToast": { en: "Completed — Room {n}", ur: "مکمل — کمرہ {n}" },
-  "sup.reqStatus.pending": { en: "pending", ur: "زیر التوا" },
-  "sup.reqStatus.acknowledged": { en: "acknowledged", ur: "تسلیم شدہ" },
-  "sup.reqStatus.completed": { en: "completed", ur: "مکمل" },
-  "sup.tab.board": { en: "Board", ur: "بورڈ" },
-  "sup.tab.inspect": { en: "Inspect", ur: "معائنہ" },
-  "sup.tab.issues": { en: "Issues", ur: "مسائل" },
-  "sup.tab.performance": { en: "Performance", ur: "کارکردگی" },
-  "sup.inspectNow": { en: "Inspect Now", ur: "ابھی معائنہ کریں" },
-  "sup.tapReassign": { en: "Tap to reassign", ur: "دوبارہ سونپنے کے لیے دبائیں" },
-  "sup.activeRooms": { en: "{n} active rooms", ur: "{n} زیر صفائی کمرے" },
-  "sup.availability": { en: "Availability", ur: "دستیابی" },
-  "sup.reClean": { en: "Re-clean", ur: "دوبارہ صفائی" },
-  "sup.selfCleaned": {
-    en: "You cleaned this room yourself — ask another supervisor to inspect it.",
-    ur: "یہ کمرہ آپ نے خود صاف کیا — کسی دوسرے نگران سے معائنہ کروائیں۔",
-  },
-  "sup.checklistOf": { en: "{name}'s checklist", ur: "{name} کی چیک لسٹ" },
-  "sup.doneSkipped": {
-    en: "{done}/{total} done · {skipped} skipped",
-    ur: "{total} میں سے {done} مکمل · {skipped} چھوڑے",
-  },
-  "sup.flagsN": { en: "{n} flag{s}", ur: "{n} نشان" },
-  "sup.tooFast": { en: "⚠ Finished suspiciously fast", ur: "⚠ مشکوک تیزی سے مکمل" },
-  "sup.bulkTick": {
-    en: "⚠ Most items ticked within a minute",
-    ur: "⚠ زیادہ تر اشیاء ایک منٹ میں ٹک",
-  },
-  "sup.noStart": {
-    en: "⚠ Marked clean without a start event",
-    ur: "⚠ شروع کیے بغیر صاف نشان",
-  },
-  "sup.pointsLine": {
-    en: "{a}/{t} points checked · score {s} · pass ≥ {p}%",
-    ur: "{t} میں سے {a} نکات چیک · اسکور {s} · پاس ≥ {p}٪",
-  },
-  "sup.criticalFail": { en: "critical fail", ur: "اہم ناکامی" },
-  "sup.passZone": { en: "Pass zone", ur: "زون پاس" },
-  "sup.critical": { en: "Critical", ur: "اہم" },
-  "sup.weight": { en: "weight {w}", ur: "وزن {w}" },
-  "sup.rejectPh": {
-    en: "What needs redoing? This note goes back to the housekeeper, who will see it as a re-clean.",
-    ur: "کیا دوبارہ کرنا ہے؟ یہ نوٹ ہاؤس کیپر کو دوبارہ صفائی کے طور پر نظر آئے گا۔",
-  },
-  "sup.sendReclean": { en: "Send Re-clean", ur: "دوبارہ صفائی بھیجیں" },
-  "sup.approve": { en: "Approve", ur: "منظور" },
-  "sup.recleanToast": {
-    en: "Room {n} sent back to {name} for re-clean",
-    ur: "کمرہ {n} دوبارہ صفائی کے لیے {name} کو واپس",
-  },
-  "sup.housekeeping": { en: "housekeeping", ur: "ہاؤس کیپنگ" },
-  "sup.passedToast": {
-    en: "Room {n} passed — {score}% — ready to sell",
-    ur: "کمرہ {n} پاس — {score}٪ — فروخت کے لیے تیار",
-  },
-  "sup.roomsCompletedToday": { en: "Rooms completed today", ur: "آج مکمل کمرے" },
-  "sup.passRateLive": { en: "Pass rate (live)", ur: "پاس شرح (براہ راست)" },
-  "sup.perAttendantShift": {
-    en: "Per-attendant · {shift} shift",
-    ur: "فی ملازم · {shift} شفٹ",
-  },
-  "sup.completedActive": {
-    en: "{c} completed today · {a} active",
-    ur: "آج {c} مکمل · {a} جاری",
-  },
-  "sup.flaggedN": { en: "{n} flagged", ur: "{n} نشان دار" },
-  "sup.noInspections": { en: "No inspections yet", ur: "ابھی کوئی معائنہ نہیں" },
-  "sup.inspectedN": { en: "{n} inspected", ur: "{n} معائنہ شدہ" },
-  "sup.onTimeBaseline": {
-    en: "On-time · historical baseline, avg {m} min/room",
-    ur: "بروقت · تاریخی بنیاد، اوسط {m} منٹ/کمرہ",
-  },
-  "sup.refNote": {
-    en: "Reference only — never shown to housekeepers, never a ranked leaderboard. Completed/pass rate/flags are live from today's rooms; on-time and avg time are a historical baseline (no per-room duration log yet).",
-    ur: "صرف حوالہ — کبھی ہاؤس کیپرز کو نہیں دکھایا جاتا، درجہ بندی نہیں۔ مکمل/پاس شرح/نشانات آج کے کمرے سے براہ راست ہیں؛ بروقت اور اوسط وقت تاریخی بنیاد ہیں۔",
-  },
-  "sup.signIn": { en: "Who's signing in?", ur: "کون سائن اِن کر رہا ہے؟" },
-  "sup.enterPin": { en: "Enter your PIN", ur: "اپنا پن درج کریں" },
-  "sup.switchUser": { en: "Switch user", ur: "صارف بدلیں" },
-  "sup.guestInRoom": { en: "Guest in room", ur: "کمرے میں مہمان" },
 
   /* ── Guest request types ── */
   "req.towels": { en: "Towels", ur: "تولیے" },

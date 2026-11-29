@@ -39,13 +39,6 @@ const STATUS_PILLS = [
     dot: "bg-warning",
   },
   {
-    key: "clean" as const,
-    label: "awaitingShort" as const,
-    tone: "border-info/30 bg-info/5",
-    text: "text-info",
-    dot: "bg-info",
-  },
-  {
     key: "inspected" as const,
     label: "inspectedShort" as const,
     tone: "border-success/30 bg-success/5",

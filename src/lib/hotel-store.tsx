@@ -10,18 +10,16 @@ import type {
   RoomFlag,
   RoomStatus,
   Staff,
-  SupervisorProfile,
 } from "./hotel-types";
 import {
-  PASS_SCORE,
   buildRooms,
   guestRequests as seedGuestRequests,
   issues as seedIssues,
   reservations as seedReservations,
   staff as seedStaff,
-  supervisors as seedSupervisors,
 } from "./mock-data";
-import { detectAnomalies, scoreInspection } from "./checklist";
+import { detectAnomalies } from "./checklist";
+import type { AiResult } from "./ai-inspection";
 
 function nowClock() {
   return new Date().toTimeString().slice(0, 5);
@@ -52,10 +50,6 @@ interface HotelState {
   /** Which housekeeper is "signed in" on the mobile app preview (shared-device style, no password). */
   currentStaffId: string | null;
   setCurrentStaffId: (id: string | null) => void;
-  /** Which supervisor is "signed in" on the Supervisor mobile app — same shared-device pattern. */
-  currentSupervisorId: string | null;
-  setCurrentSupervisorId: (id: string | null) => void;
-  supervisors: SupervisorProfile[];
   roomById: (id: string | null) => Room | undefined;
   staffById: (id: string | null) => Staff | undefined;
   workload: (staffId: string) => number;
@@ -83,17 +77,14 @@ interface HotelState {
   toggleChecklistItem: (roomId: string, itemId: string, actor: string) => void;
   skipChecklistItem: (roomId: string, itemId: string, reason: string) => void;
   attachChecklistPhoto: (roomId: string, itemId: string, actor: string) => void;
-  markRoomClean: (roomId: string, actor: string) => void;
-  /** ── Supervisor inspection ── */
-  submitInspection: (
+  /** ── AI photo inspection ── the housekeeper's photo is the inspection;
+   * a pass makes the room Inspected straight away, with no supervisor step. */
+  completeAiInspection: (
     roomId: string,
     actor: string,
-    results: Record<string, boolean>,
-    opts?: { note?: string; remote?: boolean },
-  ) => boolean;
-  remoteApprove: (roomId: string, actor: string) => boolean;
-  /** A supervisor can't inspect a room they themselves cleaned. */
-  canInspectRoom: (roomId: string, supervisorId: string) => boolean;
+    result: AiResult,
+    photo?: string,
+  ) => void;
   /** ── Guest requests ── */
   setGuestRequestStatus: (
     requestId: string,
@@ -105,7 +96,7 @@ interface HotelState {
 const HotelContext = createContext<HotelState | null>(null);
 
 export function HotelProvider({ children }: { children: ReactNode }) {
-  const [role, setRole] = useState<Role>("supervisor");
+  const [role, setRole] = useState<Role>("manager");
   const [rooms, setRooms] = useState<Room[]>(() => buildRooms());
   const [staff] = useState<Staff[]>(seedStaff);
   const [issues, setIssues] = useState<Issue[]>(seedIssues);
@@ -114,69 +105,42 @@ export function HotelProvider({ children }: { children: ReactNode }) {
   const [focusRoomId, setFocusRoomId] = useState<string | null>(null);
   const [focusReservationId, setFocusReservationId] = useState<string | null>(null);
   const [currentStaffId, setCurrentStaffId] = useState<string | null>(null);
-  const [currentSupervisorId, setCurrentSupervisorId] = useState<string | null>(null);
 
   const patchRoom = useCallback((roomId: string, patch: (r: Room) => Room) => {
     setRooms((prev) => prev.map((r) => (r.id === roomId ? patch(r) : r)));
   }, []);
 
-  const submitInspection = useCallback(
-    (
-      roomId: string,
-      actor: string,
-      results: Record<string, boolean>,
-      opts: { note?: string; remote?: boolean } = {},
-    ) => {
-      const { score, criticalFail } = scoreInspection(results);
-      const passed = score >= PASS_SCORE && !criticalFail;
-      const failedPoints = Object.entries(results)
-        .filter(([, ok]) => ok === false)
-        .map(([id]) => id);
+  const completeAiInspection = useCallback(
+    (roomId: string, actor: string, result: AiResult, photo?: string) => {
       patchRoom(roomId, (r) => {
-        const inspection = {
-          by: actor,
-          at: nowClock(),
-          score,
-          result: (passed ? "passed" : "failed") as "passed" | "failed",
-          failedPoints,
-          note: opts.note,
-          remote: opts.remote,
+        const at = nowClock();
+        const minutes = r.cleaningStartedAt ? minutesBetween(r.cleaningStartedAt, at) : undefined;
+        return {
+          ...r,
+          status: "inspected" as const,
+          rush: false,
+          eta: null,
+          lastUpdated: at,
+          attendantId: r.attendantId ?? actor,
+          anomalies: detectAnomalies(r, minutes),
+          inspections: [
+            ...r.inspections,
+            {
+              by: "ai",
+              at,
+              score: result.score,
+              result: "passed" as const,
+              failedPoints: [],
+              note: undefined,
+              photoBy: actor,
+              photo,
+              findings: result.findings,
+            },
+          ],
         };
-        return passed
-          ? {
-              ...r,
-              status: "inspected" as const,
-              rush: false,
-              inspections: [...r.inspections, inspection],
-            }
-          : {
-              ...r,
-              status: "dirty" as const,
-              taskType: "reclean" as const,
-              checklist: {},
-              cleaningStartedAt: undefined,
-              anomalies: [],
-              notes: opts.note ? [`Rejected: ${opts.note}`, ...r.notes] : r.notes,
-              inspections: [...r.inspections, inspection],
-            };
       });
-      return passed;
     },
     [patchRoom],
-  );
-
-  const remoteApprove = useCallback(
-    (roomId: string, actor: string) => {
-      const allPointIds = [
-        "i1","i2","i3","i4","i5","i6","i7","i8","i9","i10","i11","i12","i13","i14","i15","i16","i17",
-      ];
-      const results = Object.fromEntries(allPointIds.map((id) => [id, true]));
-      return submitInspection(roomId, actor, results, {
-        remote: true,
-        note: "Manager remote approval from housekeeper's photos",
-      });
-    },
-    [submitInspection],
   );
 
   const value = useMemo<HotelState>(() => {
@@ -194,9 +158,6 @@ export function HotelProvider({ children }: { children: ReactNode }) {
       setFocusReservationId,
       currentStaffId,
       setCurrentStaffId,
-      currentSupervisorId,
-      setCurrentSupervisorId,
-      supervisors: seedSupervisors,
       roomById: (id) => (id ? rooms.find((r) => r.id === id) : undefined),
       staffById: (id) => (id ? staff.find((s) => s.id === id) : undefined),
       workload: (staffId) =>
@@ -280,26 +241,7 @@ export function HotelProvider({ children }: { children: ReactNode }) {
           checklist: { ...r.checklist, [itemId]: { status: "done", at: nowClock(), photo: true } },
         })),
 
-      markRoomClean: (roomId, actor) =>
-        patchRoom(roomId, (r) => {
-          const minutes = r.cleaningStartedAt ? minutesBetween(r.cleaningStartedAt, nowClock()) : undefined;
-          const anomalies = detectAnomalies(r, minutes);
-          return {
-            ...r,
-            status: "clean",
-            rush: r.rush,
-            anomalies,
-            notes: [`Marked clean by ${actor}`, ...r.notes],
-          };
-        }),
-
-      submitInspection,
-      remoteApprove,
-
-      canInspectRoom: (roomId, supervisorId) => {
-        const room = rooms.find((r) => r.id === roomId);
-        return !room || room.attendantId !== supervisorId;
-      },
+      completeAiInspection,
 
       setGuestRequestStatus: (requestId, status, assignedTo) =>
         setGuestRequests((prev) =>
@@ -318,12 +260,10 @@ export function HotelProvider({ children }: { children: ReactNode }) {
     reservations,
     guestRequests,
     patchRoom,
-    submitInspection,
-    remoteApprove,
+    completeAiInspection,
     focusRoomId,
     focusReservationId,
     currentStaffId,
-    currentSupervisorId,
   ]);
 
   return <HotelContext.Provider value={value}>{children}</HotelContext.Provider>;

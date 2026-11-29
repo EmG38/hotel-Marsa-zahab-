@@ -5,6 +5,7 @@ import { shiftTotals } from "@/lib/mock-data";
 import { Avatar, Card, Chip, PageHeader, StatTile } from "@/components/ui-kit";
 import { Icon } from "@/components/Icon";
 import { cn } from "@/lib/utils";
+import { averageAiScore } from "@/lib/ai-inspection";
 
 export const Route = createFileRoute("/performance")({
   head: () => ({
@@ -13,13 +14,13 @@ export const Route = createFileRoute("/performance")({
       {
         name: "description",
         content:
-          "Aggregate housekeeping throughput per shift plus a supervisor-only per-attendant table.",
+          "Aggregate housekeeping throughput per shift plus AI inspection scores and a manager-only per-attendant table.",
       },
       { property: "og:title", content: "Performance — Marsa Dhahab Hotel" },
       {
         property: "og:description",
         content:
-          "Aggregate housekeeping throughput per shift plus a supervisor-only per-attendant table.",
+          "Aggregate housekeeping throughput per shift plus AI inspection scores and a manager-only per-attendant table.",
       },
     ],
   }),
@@ -41,7 +42,7 @@ function Bar({ value, tone }: { value: number; tone: string }) {
 }
 
 function Performance() {
-  const { staff, workload } = useHotel();
+  const { staff, rooms, workload } = useHotel();
   const [shift, setShift] = useState<"Morning" | "Evening">("Morning");
   const totals = shift === "Morning" ? shiftTotals.morning : shiftTotals.evening;
   const shiftStaff = staff.filter((s) => s.shift === shift);
@@ -50,7 +51,7 @@ function Performance() {
     <>
       <PageHeader
         title="Performance"
-        subtitle="Aggregate shift metrics. No public ranking — per-attendant data is supervisor-only."
+        subtitle="Aggregate shift metrics and AI inspection scores. No public ranking — per-attendant data is manager-only."
         actions={
           <div className="flex gap-1.5">
             {(["Morning", "Evening"] as const).map((s) => (
@@ -88,11 +89,11 @@ function Performance() {
           hint="Against expected ready time"
         />
         <StatTile
-          label="Inspection pass rate"
+          label="AI inspection pass rate"
           value={`${totals.passRate}%`}
           icon="verified"
           tone="success"
-          hint="First-pass approvals"
+          hint="Passed on the first photo"
         />
       </div>
 
@@ -106,7 +107,7 @@ function Performance() {
           </div>
           <span className="text-label-sm ml-auto inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container px-3 py-1.5 uppercase text-on-surface-variant">
             <Icon name="lock" size={14} filled />
-            Supervisor only — not shown to housekeepers
+            Manager only — not shown to housekeepers
           </span>
         </div>
 
@@ -119,6 +120,7 @@ function Performance() {
                 <th className="px-4 py-2.5 font-semibold">Avg time</th>
                 <th className="px-4 py-2.5 font-semibold">On-time</th>
                 <th className="px-4 py-2.5 font-semibold">Pass rate</th>
+                <th className="px-4 py-2.5 font-semibold">Avg AI score</th>
                 <th className="px-4 py-2.5 font-semibold">Open now</th>
               </tr>
             </thead>
@@ -142,6 +144,10 @@ function Performance() {
                   </td>
                   <td className="px-4 py-3">
                     <Bar value={s.passRate} tone="bg-tertiary" />
+                  </td>
+                  <td className="text-body px-4 py-3 tabular-nums text-on-surface">
+                    {averageAiScore(rooms, s.id) ?? "–"}
+                    <span className="text-on-surface-subtle">/100</span>
                   </td>
                   <td className="text-body px-4 py-3 tabular-nums text-on-surface-variant">
                     {workload(s.id)}

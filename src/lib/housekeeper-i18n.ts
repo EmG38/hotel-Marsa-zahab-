@@ -4,7 +4,7 @@
  * first additional option, since research shows Hindi/Urdu is the real
  * cross-national bridge language on a Gulf housekeeping floor — see
  * "Gulf Workforce Culture Research.md" in the project root. One language
- * per screen, never mixed, so this never touches the desktop Supervisor/
+ * per screen, never mixed, so this never touches the desktop Manager/
  * Reception console (English only).
  */
 import { useSyncExternalStore } from "react";
@@ -101,10 +101,6 @@ const dict = {
   markCleanBtn: { en: "Mark Clean", hi: "साफ़ के रूप में चिह्नित करें" },
   confirmMarkClean: { en: "Mark this room clean?", hi: "क्या इस कमरे को साफ़ के रूप में चिह्नित करें?" },
   confirmMarkCleanBtn: { en: "Confirm — Mark Clean", hi: "पुष्टि करें — साफ़" },
-  supervisorWillBeNotified: {
-    en: "Your supervisor will be notified to inspect the room.",
-    hi: "आपके पर्यवेक्षक को कमरे के निरीक्षण के लिए सूचित किया जाएगा।",
-  },
   itemsDone: { en: "Items done", hi: "पूरे किए गए बिंदु" },
   skippedWord: { en: "Skipped", hi: "छोड़े गए" },
   timeWord: { en: "Time", hi: "समय" },
@@ -114,8 +110,8 @@ const dict = {
   checklistClosed: { en: "This checklist is closed", hi: "यह सूची बंद है" },
   startedCleaning: { en: "Started — checklist unlocked", hi: "शुरू हुआ — सूची खुल गई" },
   awaitingBanner: {
-    en: "Submitted — awaiting supervisor inspection",
-    hi: "भेजा गया — पर्यवेक्षक के निरीक्षण की प्रतीक्षा में",
+    en: "Cleaning done — take the AI inspection photo",
+    hi: "सफ़ाई पूरी — AI निरीक्षण की फ़ोटो लें",
   },
   inspectedBanner: {
     en: "Inspected and ready for guests",
@@ -138,8 +134,8 @@ const dict = {
   submitReport: { en: "Submit Report", hi: "रिपोर्ट भेजें" },
   reportSent: { en: "Report Sent", hi: "रिपोर्ट भेज दी गई" },
   reportSentBody: {
-    en: "Your supervisor has been notified and will follow up shortly.",
-    hi: "आपके पर्यवेक्षक को सूचित कर दिया गया है, वे जल्द ही संपर्क करेंगे।",
+    en: "Maintenance has been notified and will follow up shortly.",
+    hi: "रखरखाव टीम को सूचित कर दिया गया है, वे जल्द ही संपर्क करेंगे।",
   },
   yourPerformanceToday: { en: "Your performance today", hi: "आज आपका प्रदर्शन" },
   avgPerRoomStat: { en: "Avg / room", hi: "औसत / कमरा" },
@@ -182,6 +178,38 @@ const dict = {
   go: { en: "Go", hi: "जाएँ" },
   roomNotFound: { en: "No room found with that number", hi: "यह नंबर किसी कमरे का नहीं है" },
   cancel: { en: "Cancel", hi: "रद्द करें" },
+  /* ── AI photo inspection ── */
+  aiInspectBtn: { en: "Inspect with AI", hi: "AI से जाँच करें" },
+  aiInspectHint: {
+    en: "Take one photo from the door. AI checks every point and marks the room ready.",
+    hi: "दरवाज़े से एक फ़ोटो लें। AI हर बिंदु जाँचकर कमरे को तैयार कर देगा।",
+  },
+  aiTitle: { en: "AI Inspection", hi: "AI निरीक्षण" },
+  aiFrameGuide: {
+    en: "Stand at the door. Fit the bed, floor and window in the frame.",
+    hi: "दरवाज़े पर खड़े हों। बिस्तर, फ़र्श और खिड़की फ़्रेम में रखें।",
+  },
+  aiBedInFrame: { en: "Bed in frame", hi: "बिस्तर फ़्रेम में" },
+  aiLightGood: { en: "Light good", hi: "रोशनी ठीक" },
+  aiLevel: { en: "Level", hi: "सीधा" },
+  aiGallery: { en: "Gallery", hi: "गैलरी" },
+  aiAnalysing: { en: "Analysing photo…", hi: "फ़ोटो की जाँच हो रही है…" },
+  aiStep1: { en: "Detecting furniture and fixtures", hi: "फ़र्नीचर और फ़िटिंग पहचान रहे हैं" },
+  aiStep2: { en: "Checking bed and linen", hi: "बिस्तर और चादर जाँच रहे हैं" },
+  aiStep3: { en: "Checking surfaces and floor", hi: "सतह और फ़र्श जाँच रहे हैं" },
+  aiStep4: { en: "Cross-checking your checklist photos", hi: "आपकी सूची की फ़ोटो से मिला रहे हैं" },
+  aiStep5: { en: "Scoring against the hotel standard", hi: "होटल मानक से स्कोर कर रहे हैं" },
+  aiRoomReady: { en: "Room ready", hi: "कमरा तैयार" },
+  aiQualityScore: { en: "Quality score", hi: "गुणवत्ता स्कोर" },
+  aiPointsPassed: { en: "points passed", hi: "बिंदु पास" },
+  aiSeenInPhoto: { en: "Seen in your photo", hi: "आपकी फ़ोटो में दिखा" },
+  aiFromChecklist: { en: "From your checklist photos", hi: "आपकी सूची की फ़ोटो से" },
+  aiInspectedBy: { en: "Inspected by", hi: "निरीक्षक" },
+  aiDone: { en: "Done", hi: "हो गया" },
+  aiAllClear: { en: "All clear", hi: "सब ठीक" },
+  aiReadyToast: { en: "Inspected by AI · ready for guests", hi: "AI से निरीक्षित · मेहमानों के लिए तैयार" },
+  aiScoreAvg: { en: "Avg AI score", hi: "औसत AI स्कोर" },
+  aiScoreShort: { en: "AI score", hi: "AI स्कोर" },
 } as const;
 
 export type HkDictKey = keyof typeof dict;

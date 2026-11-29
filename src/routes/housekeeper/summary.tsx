@@ -4,6 +4,7 @@ import { useHotel } from "@/lib/hotel-store";
 import { Icon } from "@/components/Icon";
 import { MobileFrame, MobileScreenHeader } from "@/components/MobileFrame";
 import { HousekeeperNav } from "@/components/housekeeper/HousekeeperNav";
+import { averageAiScore } from "@/lib/ai-inspection";
 import { useHkT } from "@/lib/housekeeper-i18n";
 import { useOnline } from "@/lib/use-online";
 
@@ -16,7 +17,7 @@ const shiftTimes = {
   Evening: { start: "03:00 PM", end: "11:00 PM" },
 } as const;
 
-function StatCard({ icon, label, value, tone }: { icon: string; label: string; value: number; tone: string }) {
+function StatCard({ icon, label, value, tone }: { icon: string; label: string; value: number | string; tone: string }) {
   return (
     <div className="flex min-w-0 flex-col items-start gap-2 rounded-[22px] bg-surface-container-lowest p-3 shadow-soft">
       <span
@@ -56,7 +57,7 @@ function ShiftSummary() {
   );
   const total = myRooms.length;
   const completed = myRooms.filter((r) => r.status === "inspected").length;
-  const awaiting = myRooms.filter((r) => r.status === "clean").length;
+  const aiScore = averageAiScore(myRooms, currentStaffId ?? "");
   const dndSkipped = myRooms.filter((r) => r.flags.includes("dnd")).length;
   const myIssues = issues.filter((i) => i.reportedBy === currentStaffId).length;
 
@@ -119,7 +120,7 @@ function ShiftSummary() {
         <div className="mx-4 mt-3 grid grid-cols-2 gap-2.5">
           <StatCard icon="bed" label={t.t("roomsAssigned")} value={total} tone="text-tertiary" />
           <StatCard icon="verified" label={t.t("completed")} value={completed} tone="text-success" />
-          <StatCard icon="hourglass_top" label={t.t("awaitingInspection")} value={awaiting} tone="text-info" />
+          <StatCard icon="auto_awesome" label={t.t("aiScoreAvg")} value={aiScore ?? "–"} tone="text-info" />
           <StatCard icon="do_not_disturb_on" label={t.t("dndSkipped")} value={dndSkipped} tone="text-on-surface-variant" />
           <div className="col-span-2">
             <StatCard icon="report" label={t.t("issuesReported")} value={myIssues} tone="text-error" />

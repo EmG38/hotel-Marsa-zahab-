@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { SidePanel } from "../SidePanel";
-import { Avatar, Button, Chip, FlagChip, StatusChip } from "../ui-kit";
-import { Icon } from "../Icon";
+import { SidePanel } from "./SidePanel";
+import { Avatar, Button, Chip, FlagChip, StatusChip } from "./ui-kit";
+import { Icon } from "./Icon";
 import { useHotel } from "@/lib/hotel-store";
 import type { Room, RoomStatus } from "@/lib/hotel-types";
 import { STATUS_ORDER, flagMeta, statusMeta } from "@/lib/room-status";
