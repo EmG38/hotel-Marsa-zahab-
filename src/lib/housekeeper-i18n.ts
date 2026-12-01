@@ -159,7 +159,7 @@ const dict = {
   signIn: { en: "Who's signing in?", hi: "कौन साइन इन कर रहा है?" },
   enterPin: { en: "Enter your PIN", hi: "अपना पिन डालें" },
   switchUser: { en: "Switch user", hi: "उपयोगकर्ता बदलें" },
-  firstPinHint: { en: "First time? Use the starting PIN your manager gave you (demo: 0000)", hi: "पहली बार? मैनेजर का दिया शुरुआती पिन डालें (डेमो: 0000)" },
+  firstPinHint: { en: "Demo: any 4-digit PIN works", hi: "डेमो: कोई भी 4 अंकों का पिन चलेगा" },
   wrongPin: { en: "Wrong PIN. Try again.", hi: "गलत पिन। फिर कोशिश करें।" },
   choosePin: { en: "Choose your own PIN", hi: "अपना पिन चुनें" },
   choosePinHint: { en: "4 digits only you know. You'll use it every shift.", hi: "4 अंक जो सिर्फ़ आप जानते हैं। हर शिफ्ट में यही डालें।" },

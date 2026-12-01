@@ -3,7 +3,7 @@ import { Icon } from "@/components/Icon";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/marsa-dhahab-logo.png.asset.json";
 import { SplashScreen } from "./SplashScreen";
-import { START_PIN, checkPin, ownPin, resetToStartPin, setOwnPin } from "@/lib/staff-pins";
+import { DEMO_ANY_PIN, START_PIN, checkPin, ownPin, resetToStartPin, setOwnPin } from "@/lib/staff-pins";
 
 export interface PinLoginProfile {
   id: string;
@@ -34,7 +34,7 @@ const EN: PinLabels = {
   signIn: "Who's signing in?",
   enterPin: "Enter your PIN",
   switchUser: "Switch user",
-  firstPinHint: "First time? Use the starting PIN your manager gave you (demo: 0000)",
+  firstPinHint: "Demo: any 4-digit PIN works",
   wrongPin: "Wrong PIN. Try again.",
   choosePin: "Choose your own PIN",
   choosePinHint: "4 digits only you know. You'll use it every shift.",
@@ -128,7 +128,7 @@ export function PinLogin({
   if (splash) return <SplashScreen onDone={() => setSplash(false)} />;
 
   const prompt = stage === "enter" ? L.enterPin : stage === "new" ? L.choosePin : L.confirmPin;
-  const firstTime = selected ? !ownPin(selected.id) : false;
+  const firstTime = selected ? DEMO_ANY_PIN || !ownPin(selected.id) : false;
   const hint = error ?? (stage === "new" ? L.choosePinHint : stage === "enter" && firstTime ? L.firstPinHint : null);
 
   return (

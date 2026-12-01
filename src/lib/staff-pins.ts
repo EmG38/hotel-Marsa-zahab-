@@ -8,6 +8,8 @@
  * starting PIN, so they choose a new one again.
  */
 export const START_PIN = "0000";
+/** Demo mode: any 4 digits sign straight in (owner request, 2026-12-01). Set false to restore real PIN checks. */
+export const DEMO_ANY_PIN = true;
 const KEY = "md-staff-pins";
 
 function load(): Record<string, string> {
@@ -30,6 +32,7 @@ export function ownPin(staffId: string): string | null {
 
 /** "ok" signs in, "first" = right starting PIN (choose your own next), "wrong" = try again. */
 export function checkPin(staffId: string, pin: string): "ok" | "first" | "wrong" {
+  if (DEMO_ANY_PIN && /^\d{4}$/.test(pin)) return "ok";
   const own = ownPin(staffId);
   if (own) return pin === own ? "ok" : "wrong";
   return pin === START_PIN ? "first" : "wrong";
