@@ -10,6 +10,24 @@ import {
 import { cn } from "@/lib/utils";
 import { Icon } from "./Icon";
 import { Toaster } from "@/components/ui/sonner";
+import { useRouterState } from "@tanstack/react-router";
+
+/* iOS-style navigation: a deeper screen pushes in from the right, going back slides
+ * in from the left. Each route renders its own frame, so the last path lives here. */
+let lastPath: string | null = null;
+function useIosTransition() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const [dir] = useState(() => {
+    const prev = lastPath;
+    if (prev === null || prev === path) return "";
+    const depth = (p: string) => p.split("/").filter(Boolean).length;
+    return depth(path) > depth(prev) ? "ios-push" : depth(path) < depth(prev) ? "ios-pop" : "ios-fade";
+  });
+  useEffect(() => {
+    lastPath = path;
+  }, [path]);
+  return dir;
+}
 
 function useClock() {
   // Starts empty and fills in after mount: a wall-clock value in the first
@@ -52,6 +70,7 @@ export function usePhoneOverlay() {
 
 export function MobileFrame({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   const time = useClock();
+  const transition = useIosTransition();
   const [overlay, setOverlay] = useState<ReactNode>(null);
   const overlayApi = useMemo(() => ({ open: setOverlay, close: () => setOverlay(null) }), []);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -101,12 +120,12 @@ export function MobileFrame({ children, dark = false }: { children: ReactNode; d
 
           <PhoneOverlayContext.Provider value={overlayApi}>
             <div
-              className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto", dark && "-mt-11")}
+              className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto", dark && "-mt-11", transition)}
             >
               {children}
             </div>
             {overlay ? (
-              <div className="absolute inset-0 z-40" role="dialog" aria-modal="true">
+              <div className="phone-overlay absolute inset-0 z-40" role="dialog" aria-modal="true">
                 {overlay}
               </div>
             ) : null}

@@ -2,6 +2,11 @@
 
 ## 2026-12-01
 
+### Housekeeper: guest requests collapsed into one row, iPhone motion
+- Home no longer shows the guest requests open. It shows one quiet row: the item pictures side by side, "Guest requests · N" and the room numbers (red outline when one is late). Tapping it opens a bottom sheet with each request: room, how long ago, New / On the way / Late, each item as a large picture with × quantity, the guest's note, kitchen / maintenance hint, and On my way → Delivered. Delivered removes the request; the sheet closes and the row disappears when nothing is left.
+- Kept small: when a housekeeper signs in she gets one request on one of her occupied rooms (2 Bath towels, 2 Water bottles) if she has none open. The busier seed (karak tea on the way) is gone.
+- iPhone motion across the phone apps (housekeeper and guest): a deeper screen pushes in from the right, going back slides in from the left, other changes fade, all on iOS's curve (cubic-bezier(.32,.72,0,1)); every bottom sheet springs up from the bottom over a fading backdrop. Reduced-motion users get no animation. (`MobileFrame.tsx`, `styles.css`)
+
 ### Only the phone apps in the menu, phone fits the screen height
 - The left menu now offers only **Housekeeper** and **Guest**. Manager and Reception are hidden (their code stays) because the Riwaq dashboard covers both desks; opening `/` goes to the housekeeper app. The guest-request panels on those desks (late alerts, guest emergencies, front-desk requests, extras on room bills) are no longer reachable here.
 - The phone mockup always fits the height of the window it's shown in (width follows the 402:874 screen plus bezel, capped at 410 px), so the whole phone is visible without scrolling the page. Checked at 1366×700 and 1440×1000.

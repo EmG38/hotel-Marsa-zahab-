@@ -487,6 +487,26 @@ export function HotelProvider({ children }: { children: ReactNode }) {
     if (!hydrated || !currentStaffId) return;
     const staffId = currentStaffId;
     const me = staffById(staffId);
+
+    // Signing in: one small guest request is waiting on her list (towels and water), so the flow is visible.
+    setSmart((s) => {
+      if (s.orders.some((o) => o.staffId === staffId && o.status !== "delivered")) return s;
+      const room = roomsRef.current.find((r) => r.attendantId === staffId && r.occupancy === "occupied");
+      if (!room) return s;
+      const order: GuestOrder = {
+        id: `GO-${1004 + s.orders.length}`,
+        roomId: room.id,
+        roomNumber: room.number,
+        category: "housekeeping",
+        dept: "housekeeping",
+        lines: [{ itemId: "towels", qty: 2 }, { itemId: "water", qty: 2 }],
+        status: "sent",
+        sentAt: Date.now() - 4 * 60_000,
+        staffId,
+        charge: 0,
+      };
+      return { ...s, orders: [order, ...s.orders] };
+    });
     const mine = () => roomsRef.current.filter((r) => r.attendantId === staffId);
     const t = () => currentHkT();
 

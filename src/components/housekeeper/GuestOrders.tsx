@@ -2,30 +2,52 @@ import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { useHotel, useNow } from "@/lib/hotel-store";
 import { Icon } from "@/components/Icon";
+import { usePhoneOverlay } from "@/components/MobileFrame";
 import { useHkT } from "@/lib/housekeeper-i18n";
 import { categoryById, itemById, lateBy, type GuestOrder } from "@/lib/guest-services";
 import { itemImage } from "@/lib/guest-images";
 import { cn } from "@/lib/utils";
 
-/**
- * What guests asked for from the in-room QR page, for the rooms on this
- * housekeeper's list. Item and how many only: prices are Reception's business.
- * Food: she collects it from the kitchen. Repairs: she calls maintenance.
- */
-export function GuestOrders() {
-  const { smart, currentStaffId, advanceOrder } = useHotel();
-  const t = useHkT();
-  const now = useNow(30_000);
-
-  const mine = useMemo(
+/** Open guest requests (from the in-room QR page) for this housekeeper's rooms, oldest first. */
+function useMyOrders() {
+  const { smart, currentStaffId } = useHotel();
+  return useMemo(
     () =>
       smart.orders
         .filter((o) => o.dept === "housekeeping" && o.staffId === currentStaffId && o.status !== "delivered")
         .sort((a, b) => a.sentAt - b.sentAt),
     [smart.orders, currentStaffId],
   );
+}
 
-  // A chime-style toast when a new request lands while the app is open.
+function ItemPic({ id, size }: { id: string; size: number }) {
+  const item = itemById(id);
+  const src = itemImage(id);
+  return (
+    <span
+      className="grid shrink-0 place-items-center overflow-hidden rounded-2xl bg-white ring-2 ring-surface"
+      style={{ width: size, height: size }}
+    >
+      {src ? (
+        <img src={src} alt="" className="h-full w-full object-contain" />
+      ) : (
+        <Icon name={item?.icon ?? "room_service"} size={Math.round(size * 0.5)} className="text-on-surface-variant" />
+      )}
+    </span>
+  );
+}
+
+/**
+ * Home: one quiet, collapsed row. Item pictures side by side; tap opens the
+ * requests in a bottom sheet. Item and how many only, never money.
+ */
+export function GuestOrders() {
+  const t = useHkT();
+  const overlay = usePhoneOverlay();
+  const mine = useMyOrders();
+  const now = useNow(30_000);
+
+  // A toast when a new request lands while the app is open.
   const seen = useRef<Set<string> | null>(null);
   useEffect(() => {
     if (!seen.current) {
@@ -43,20 +65,63 @@ export function GuestOrders() {
   }, [mine, t]);
 
   if (!mine.length) return null;
+  const pics = [...new Set(mine.flatMap((o) => o.lines.map((l) => l.itemId)))].slice(0, 3);
+  const late = mine.some((o) => lateBy(o, now) > 0);
+  const rooms = [...new Set(mine.map((o) => o.roomNumber))];
 
   return (
-    <div className="pt-6">
-      <div className="flex items-center gap-2 px-5">
-        <p className="text-lg font-semibold tracking-tight text-on-surface">{t.t("guestRequests")}</p>
-        <span className="grid size-6 place-items-center rounded-full bg-primary text-label-sm font-bold text-on-primary">
-          {mine.length}
-        </span>
-      </div>
-      <ul className="mt-3 space-y-2.5 px-5">
-        {mine.map((o) => (
-          <OrderCard key={o.id} order={o} now={now} onAdvance={advanceOrder} />
+    <button
+      onClick={() => overlay.open(<GuestOrdersSheet />)}
+      className={cn(
+        "mx-5 mt-5 flex w-[calc(100%-2.5rem)] items-center gap-3 rounded-[24px] bg-surface-container-lowest p-3 text-left shadow-soft active:scale-[0.98]",
+        late && "ring-1 ring-error/40",
+      )}
+    >
+      <span className="flex -space-x-3">
+        {pics.map((id) => (
+          <ItemPic key={id} id={id} size={44} />
         ))}
-      </ul>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="text-label block font-semibold text-on-surface">
+          {t.t("guestRequests")} · {mine.length}
+        </span>
+        <span className="text-label-sm block truncate text-on-surface-subtle">
+          {t.t("room")} {rooms.join(", ")}
+          {late ? ` · ${t.t("reqLate")}` : ""}
+        </span>
+      </span>
+      <Icon name="expand_less" size={22} className="text-on-surface-variant" />
+    </button>
+  );
+}
+
+/** Bottom sheet with each request. Delivered removes it; the sheet closes when none are left. */
+function GuestOrdersSheet() {
+  const overlay = usePhoneOverlay();
+  const t = useHkT();
+  const { advanceOrder } = useHotel();
+  const mine = useMyOrders();
+  const now = useNow(30_000);
+
+  useEffect(() => {
+    if (!mine.length) overlay.close();
+  }, [mine.length, overlay]);
+
+  return (
+    <div className="flex h-full flex-col justify-end bg-black/40" onClick={overlay.close}>
+      <div
+        className="max-h-[80%] overflow-y-auto rounded-t-[32px] bg-surface p-5 pb-9 shadow-soft"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-outline-variant" />
+        <p className="text-lg font-semibold text-on-surface">{t.t("guestRequests")}</p>
+        <ul className="mt-3 space-y-3">
+          {mine.map((o) => (
+            <OrderCard key={o.id} order={o} now={now} onAdvance={advanceOrder} />
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
@@ -76,13 +141,14 @@ function OrderCard({
   const hint =
     o.category === "dining" ? t.t("fromKitchen") : o.category === "repairs" ? t.t("callMaintenance") : null;
   return (
-    <li className={cn("rounded-[22px] bg-surface-container-lowest p-3.5 shadow-soft", late && "ring-1 ring-error/40")}>
+    <li className={cn("hk-card bg-surface-container-lowest p-3.5 shadow-soft", late && "ring-1 ring-error/40")}>
       <div className="flex items-center gap-2">
         <span className="text-title font-semibold text-on-surface">
           {t.t("room")} {o.roomNumber}
         </span>
         <span className="text-label-sm text-on-surface-subtle">
-          · {o.category !== "sos" ? categoryById(o.category).name : ""} · {mins}{t.t("minAgo")}
+          · {o.category !== "sos" ? categoryById(o.category).name : ""} · {mins}
+          {t.t("minAgo")}
         </span>
         <span
           className={cn(
@@ -93,21 +159,14 @@ function OrderCard({
           {late ? t.t("reqLate") : o.status === "on_the_way" ? t.t("reqOnWay") : t.t("reqSent")}
         </span>
       </div>
-      <ul className="mt-2.5 space-y-1.5">
+      <ul className="mt-3 flex gap-3">
         {o.lines.map((l) => {
           const item = itemById(l.itemId);
           if (!item) return null;
-          const img = itemImage(item.id);
           return (
-            <li key={l.itemId} className="flex items-center gap-2.5">
-              <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface-container">
-                {img ? (
-                  <img src={img} alt="" className="h-full w-full object-contain mix-blend-multiply" />
-                ) : (
-                  <Icon name={item.icon} size={18} className="text-on-surface-variant" />
-                )}
-              </span>
-              <span className="text-body min-w-0 flex-1 truncate text-on-surface">{item.name}</span>
+            <li key={l.itemId} className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center">
+              <ItemPic id={item.id} size={72} />
+              <span className="text-label-sm w-full truncate text-on-surface">{item.name}</span>
               {item.max > 1 && <span className="text-title font-semibold tabular-nums text-on-surface">× {l.qty}</span>}
             </li>
           );

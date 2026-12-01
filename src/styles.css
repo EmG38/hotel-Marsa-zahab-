@@ -391,3 +391,17 @@
 @media (prefers-reduced-motion: reduce) {
   .guest-scanline, .guest-pulse { animation: none; }
 }
+
+/* ---- iPhone motion: iOS push / pop between screens, spring bottom sheets ---- */
+@keyframes ios-push { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes ios-pop { from { transform: translateX(-30%); opacity: .6; } to { transform: none; opacity: 1; } }
+@keyframes ios-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ios-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+.ios-push { animation: ios-push .5s cubic-bezier(.32,.72,0,1) both; }
+.ios-pop { animation: ios-pop .45s cubic-bezier(.32,.72,0,1) both; }
+.ios-fade { animation: ios-fade .25s ease-out both; }
+.phone-overlay > div { animation: ios-fade .3s ease-out both; }
+.phone-overlay > div > div:last-child { animation: ios-sheet-up .5s cubic-bezier(.32,.72,0,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .ios-push, .ios-pop, .ios-fade, .phone-overlay > div, .phone-overlay > div > div:last-child { animation: none; }
+}

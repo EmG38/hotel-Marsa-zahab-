@@ -114,7 +114,6 @@ export function seedSmart(rooms: Room[]): SmartState {
 export function seedOrders(rooms: Room[], now: number): Pick<SmartState, "orders" | "folio"> {
   const stay = rooms.filter((r) => r.occupancy === "occupied" && r.attendantId);
   const a = stay[3];
-  const b = stay[8];
   const c = stay[14];
   const orders: GuestOrder[] = [];
   const folio: SmartState["folio"] = {};
@@ -124,12 +123,6 @@ export function seedOrders(rooms: Room[], now: number): Pick<SmartState, "orders
       id: "GO-1003", roomId: a.id, roomNumber: a.number, category: "housekeeping", dept: "housekeeping",
       lines: [{ itemId: "towels", qty: 2 }, { itemId: "water", qty: 2 }], status: "sent",
       sentAt: now - 22 * min, staffId: a.attendantId, charge: 0,
-    });
-  if (b)
-    orders.push({
-      id: "GO-1002", roomId: b.id, roomNumber: b.number, category: "dining", dept: "housekeeping",
-      lines: [{ itemId: "karak", qty: 2 }], status: "on_the_way",
-      sentAt: now - 12 * min, onWayAt: now - 6 * min, staffId: b.attendantId, charge: 30,
     });
   if (c) {
     orders.push({
