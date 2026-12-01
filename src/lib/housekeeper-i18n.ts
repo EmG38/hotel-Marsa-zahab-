@@ -264,6 +264,7 @@ const dict = {
   pairing: { en: "Pairing…", hi: "जोड़ रहे हैं…" },
   bandPaired: { en: "Paired to you for this shift", hi: "इस शिफ्ट के लिए आपसे जुड़ा" },
   continueBtn: { en: "Continue", hi: "आगे बढ़ें" },
+  openingShift: { en: "Opening your shift…", hi: "आपकी शिफ्ट खुल रही है…" },
   holdBandHere: { en: "Hold band here", hi: "बैंड यहाँ लगाएँ" },
   band: { en: "Band", hi: "बैंड" },
   sosHold: { en: "Hold 3 seconds for SOS", hi: "SOS के लिए 3 सेकंड दबाएँ" },

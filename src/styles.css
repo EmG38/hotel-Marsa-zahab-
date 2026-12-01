@@ -356,3 +356,55 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-ai-scan, .animate-ai-drift { animation: none; }
 }
+
+/* ---- Wristband pairing: CSS-3D band (Band3D.tsx) ---- */
+.hk-band-stage { perspective: 900px; }
+.hk-band-tilt { transform-style: preserve-3d; transform: rotateX(-22deg) rotateZ(-8deg); }
+.hk-band-spin {
+  position: relative; width: 0; height: 0; transform-style: preserve-3d;
+  animation: hk-band-spin 7s linear infinite;
+}
+.hk-band-spin-done { animation-duration: 2.4s; }
+@keyframes hk-band-spin { from { transform: rotateY(0deg) } to { transform: rotateY(-360deg) } }
+.hk-band-seg { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.hk-band-face, .hk-band-inner { position: absolute; inset: 0; backface-visibility: hidden; }
+.hk-band-face {
+  /* graphite silicone, lit from the upper left, with a soft top highlight */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / calc(.06 + var(--l) * .22)) 0%, transparent 38%, rgb(0 0 0 / .18) 100%),
+    color-mix(in oklab, var(--color-on-surface) calc(62% + var(--l) * 30%), white);
+}
+.hk-band-inner {
+  transform: rotateY(180deg);
+  background: linear-gradient(180deg, rgb(0 0 0 / .1), rgb(0 0 0 / .32)), color-mix(in oklab, var(--color-on-surface) 88%, black);
+}
+.hk-band-pod {
+  position: absolute; left: -26px; top: -30px; width: 52px; height: 60px; border-radius: 16px;
+  background: color-mix(in oklab, var(--color-on-surface) 80%, black);
+  backface-visibility: hidden;
+}
+.hk-band-pod-top {
+  display: grid; place-items: center;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--color-on-surface) 55%, white) 0%, var(--color-on-surface) 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .25);
+}
+.hk-band-ring {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9999px;
+  background: conic-gradient(var(--color-primary) var(--p), rgb(255 255 255 / .14) 0);
+  transition: background .3s;
+}
+.hk-band-ring-done { background: var(--color-success); }
+.hk-band-glass {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9999px; color: white;
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / .22), transparent 60%), color-mix(in oklab, var(--color-on-surface) 85%, black);
+}
+.hk-band-ring-done .hk-band-glass { background: var(--color-success); }
+.hk-band-shadow {
+  background: radial-gradient(closest-side, rgb(1 41 71 / .28), transparent);
+  filter: blur(4px); animation: hk-band-shadow 7s ease-in-out infinite;
+}
+@keyframes hk-band-shadow { 0%,100% { transform: scaleX(1) } 50% { transform: scaleX(.86) } }
+@media (prefers-reduced-motion: reduce) {
+  .hk-band-spin, .hk-band-shadow { animation: none; }
+  .hk-band-spin { transform: rotateY(-20deg); }
+}
