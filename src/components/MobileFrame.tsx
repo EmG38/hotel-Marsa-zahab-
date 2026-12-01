@@ -62,10 +62,12 @@ export function MobileFrame({ children, dark = false }: { children: ReactNode; d
     if (overlay) frameRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [overlay]);
   return (
-    <div className="flex justify-center py-6">
+    <div className="flex justify-center py-2">
       <div
         ref={frameRef}
-        className="mobile-frame relative w-[min(410px,100%)] rounded-[54px] bg-gradient-to-b from-[#2a2b2e] to-[#17181a] p-[10px] shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_30px_60px_-12px_rgba(0,0,0,0.5),0_18px_36px_-18px_rgba(0,0,0,0.6)]"
+        // Always fits the window's height: screen 402:874 plus the 10px bezel, minus the page and frame padding.
+        style={{ width: "min(410px, 100%, calc((100dvh - var(--frame-chrome, 4.5rem) - 20px) * 402 / 874 + 20px))" }}
+        className="mobile-frame relative rounded-[54px] bg-gradient-to-b from-[#2a2b2e] to-[#17181a] p-[10px] shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_30px_60px_-12px_rgba(0,0,0,0.5),0_18px_36px_-18px_rgba(0,0,0,0.6)]"
       >
         {/* Side button nubs */}
         <span className="absolute -left-[2px] top-28 h-14 w-[3px] rounded-l-sm bg-[#111214]" />

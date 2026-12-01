@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useHotel } from "@/lib/hotel-store";
 import type { Room, RoomStatus, RoomType } from "@/lib/hotel-types";
@@ -13,6 +13,10 @@ import { ManagerGuestAlerts } from "@/components/GuestServicesDesk";
 import { useI18n, useStatusText, useTypeText, useWingName } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
+  // The Manager desk is hidden from this app (the Riwaq dashboard covers it): open the housekeeper app.
+  beforeLoad: () => {
+    throw redirect({ to: "/housekeeper" });
+  },
   head: () => ({
     meta: [
       { title: "Property Board — Marsa Dhahab Hotel" },

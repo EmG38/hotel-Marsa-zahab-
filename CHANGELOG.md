@@ -2,6 +2,10 @@
 
 ## 2026-12-01
 
+### Only the phone apps in the menu, phone fits the screen height
+- The left menu now offers only **Housekeeper** and **Guest**. Manager and Reception are hidden (their code stays) because the Riwaq dashboard covers both desks; opening `/` goes to the housekeeper app. The guest-request panels on those desks (late alerts, guest emergencies, front-desk requests, extras on room bills) are no longer reachable here.
+- The phone mockup always fits the height of the window it's shown in (width follows the 402:874 screen plus bezel, capped at 410 px), so the whole phone is visible without scrolling the page. Checked at 1366×700 and 1440×1000.
+
 ### Guest: in-room QR page, connected to the housekeeper, reception and manager
 - New **Guest** persona in the left menu. It opens the phone camera scanning the QR card in the room, then the room's page in Safari (`/guest`, `/guest/$roomId`).
 - Room page: hotel name, room number, wing and the guest's name, four category cards (Housekeeping, In-room dining, Something not working, Front desk), each item with − / + (or Add for a yes/no item) and a price tag: Included, QAR price, or "N free · then QAR x" (water 4 free, slippers 2 free). The review screen shows what is included, what is charged and the total before the guest confirms ("Added to your room bill when it's delivered"). After sending, the guest tracks it: Sent → On the way → Delivered, with times. Emergency button sends security and the duty manager.

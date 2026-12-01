@@ -16,11 +16,13 @@ type Persona = {
   icon: string;
   to: string;
   items?: { to: string; labelKey: DictKey; icon: string }[];
+  /** Kept in code but not offered in the menu. */
+  hidden?: boolean;
 };
 
 const personas: Persona[] = [
   {
-    key: "manager", role: "manager", label: "Manager", blurb: "Desk · board & team", icon: "business_center", to: "/",
+    key: "manager", role: "manager", hidden: true, label: "Manager", blurb: "Desk · board & team", icon: "business_center", to: "/",
     items: [
       { to: "/", labelKey: "nav.propertyBoard", icon: "apartment" },
       { to: "/issues", labelKey: "nav.issues", icon: "build" },
@@ -28,7 +30,7 @@ const personas: Persona[] = [
     ],
   },
   {
-    key: "reception", role: "reception", label: "Reception", blurb: "Desk · guests & rooms", icon: "concierge", to: "/availability",
+    key: "reception", role: "reception", hidden: true, label: "Reception", blurb: "Desk · guests & rooms", icon: "concierge", to: "/availability",
     items: [
       { to: "/availability", labelKey: "nav.availability", icon: "meeting_room" },
       { to: "/check-in", labelKey: "nav.checkIn", icon: "how_to_reg" },
@@ -70,7 +72,8 @@ function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
       </div>
 
       <nav className="relative flex-1 space-y-3 overflow-y-auto px-3">
-        {personas.map((p, i) => {
+        {/* Manager and Reception are hidden (owner, 2026-12-01): the Riwaq dashboard covers both desks. */}
+        {personas.filter((p) => !p.hidden).map((p, i) => {
           const active = personaActive(p, pathname);
           return (
             <div key={p.key}>
