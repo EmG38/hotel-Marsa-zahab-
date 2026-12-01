@@ -17,7 +17,7 @@ function Waves({ className, fill }: { className?: string; fill: string }) {
 
 /**
  * Brand splash shown before the sign-in roster: a sun rising over the Gulf,
- * the dhow logo sailing in on animated waves above a sand dune. Tap to skip.
+ * the dhow logo sailing in, and a beach below: sea to the horizon, foam, then sand. Tap to skip.
  */
 export function SplashScreen({ onDone, duration = 3200 }: { onDone: () => void; duration?: number }) {
   const [leaving, setLeaving] = useState(false);
@@ -38,7 +38,7 @@ export function SplashScreen({ onDone, duration = 3200 }: { onDone: () => void; 
       aria-label="Skip intro"
       onClick={onDone}
       className={cn(
-        "relative flex flex-1 flex-col items-center overflow-hidden bg-gradient-to-b from-tertiary-container via-surface to-sand text-left",
+        "relative flex flex-1 flex-col items-center overflow-hidden bg-gradient-to-b from-tertiary-container via-surface to-white text-left",
         leaving && "animate-md-out",
       )}
     >
@@ -62,14 +62,37 @@ export function SplashScreen({ onDone, duration = 3200 }: { onDone: () => void; 
         </div>
       </div>
 
-      {/* Gulf water */}
-      <Waves className="bottom-[19%] h-16 opacity-50 [&>svg]:animate-md-wave-slow" fill="var(--color-tertiary)" />
-      <Waves className="bottom-[16%] h-14 [&>svg]:animate-md-wave" fill="var(--color-secondary)" />
-      {/* sand dune */}
-      <svg viewBox="0 0 400 120" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[19%] w-full">
-        <path d="M0 40 C 90 0 170 60 260 25 S 380 20 400 35 V120 H0Z" fill="var(--color-sand-deep)" />
-        <path d="M0 70 C 120 30 220 90 400 55 V120 H0Z" fill="var(--color-sand)" />
-      </svg>
+      {/* Beach scene: open sea to the horizon, gentle swells, foam where it meets the shore, sand in front.
+          The sea runs down behind the sand, so there is never a gap between them. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%]">
+        <div
+          className="absolute inset-x-0 top-[10%] bottom-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, color-mix(in oklab, var(--color-tertiary) 55%, white) 0%, var(--color-tertiary) 45%, color-mix(in oklab, var(--color-tertiary) 70%, var(--color-secondary)) 100%)",
+          }}
+        />
+        {/* horizon haze */}
+        <div className="absolute inset-x-0 top-[10%] h-3 bg-white/40 blur-[2px]" />
+        {/* swells, lighter far away, deeper near the shore */}
+        <Waves className="top-[6%] h-6 opacity-70 [&>svg]:animate-md-wave-slow" fill="color-mix(in oklab, var(--color-tertiary) 55%, white)" />
+        <Waves className="top-[22%] h-7 opacity-60 [&>svg]:animate-md-wave" fill="var(--color-tertiary)" />
+        <Waves className="top-[36%] h-8 opacity-50 [&>svg]:animate-md-wave-slow" fill="color-mix(in oklab, var(--color-tertiary) 70%, var(--color-secondary))" />
+        {/* shore: foam, wet sand, dry sand */}
+        <svg viewBox="0 0 400 120" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[58%] w-full">
+          <path d="M0 26 C 70 14 130 34 210 22 S 340 10 400 24 V120 H0Z" fill="#ffffff" fillOpacity="0.85">
+            <animate
+              attributeName="d"
+              dur="5s"
+              repeatCount="indefinite"
+              values="M0 26 C 70 14 130 34 210 22 S 340 10 400 24 V120 H0Z;M0 20 C 70 8 130 28 210 16 S 340 6 400 18 V120 H0Z;M0 26 C 70 14 130 34 210 22 S 340 10 400 24 V120 H0Z"
+            />
+          </path>
+          <path d="M0 34 C 80 22 140 42 220 30 S 340 20 400 32 V120 H0Z" fill="var(--color-sand-deep)" />
+          <path d="M0 52 C 100 36 200 66 300 50 S 380 44 400 48 V120 H0Z" fill="var(--color-sand)" />
+          <path d="M0 86 C 120 74 260 98 400 82 V120 H0Z" fill="color-mix(in oklab, var(--color-sand) 80%, white)" />
+        </svg>
+      </div>
       <span className="animate-md-grain absolute bottom-6 z-10 text-label-sm text-secondary/70">Tap to continue</span>
     </button>
   );

@@ -2,6 +2,9 @@
 
 ## 2026-12-01
 
+### Splash: a real beach at the bottom
+- The splash's bottom is redrawn as one scene: open sea from a hazy horizon down to the shore (lighter far away, deeper near the beach, three slow swells), a white foam line that washes in and out, then wet and dry sand in front. The sea runs behind the sand, so the old gaps and the dark navy band are gone; the sky now fades to white at the horizon. Abdul, 2026-12-01.
+
 ### Map: you are a navigation arrow
 - On the housekeeper's resort map, the blue "you" dot is now a Google-Maps-style navigation arrow (blue with a white edge, a soft heading beam and the pulse). It points along the first step of the walk to the next room, or north when there is none. Abdul, 2026-12-01.
 
