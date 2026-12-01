@@ -38,9 +38,14 @@ export function SplashScreen({ onDone, duration = 3200 }: { onDone: () => void; 
       aria-label="Skip intro"
       onClick={onDone}
       className={cn(
-        "relative flex flex-1 flex-col items-center overflow-hidden bg-gradient-to-b from-tertiary-container via-surface to-white text-left",
+        "relative flex flex-1 flex-col items-center overflow-hidden text-left",
         leaving && "animate-md-out",
       )}
+      // Sky all the way down to the sea: blue at the top, a warm sunlit haze at the horizon (no white band).
+      style={{
+        background:
+          "linear-gradient(to bottom, color-mix(in oklab, var(--color-tertiary) 30%, white) 0%, color-mix(in oklab, var(--color-tertiary) 18%, white) 40%, color-mix(in oklab, var(--color-primary) 22%, white) 62%, color-mix(in oklab, var(--color-primary) 32%, white) 70%)",
+      }}
     >
       {/* sun */}
       <div className="animate-md-sun absolute top-[18%] size-56 rounded-full bg-gradient-to-b from-primary/40 to-primary/0 blur-2xl" />
@@ -64,7 +69,7 @@ export function SplashScreen({ onDone, duration = 3200 }: { onDone: () => void; 
 
       {/* Beach scene: open sea to the horizon, gentle swells, foam where it meets the shore, sand in front.
           The sea runs down behind the sand, so there is never a gap between them. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%]">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[40%]">
         <div
           className="absolute inset-x-0 top-[10%] bottom-0"
           style={{
@@ -73,7 +78,7 @@ export function SplashScreen({ onDone, duration = 3200 }: { onDone: () => void; 
           }}
         />
         {/* horizon haze */}
-        <div className="absolute inset-x-0 top-[10%] h-3 bg-white/40 blur-[2px]" />
+        <div className="absolute inset-x-0 top-[10%] h-2 bg-white/30 blur-[2px]" />
         {/* swells, lighter far away, deeper near the shore */}
         <Waves className="top-[6%] h-6 opacity-70 [&>svg]:animate-md-wave-slow" fill="color-mix(in oklab, var(--color-tertiary) 55%, white)" />
         <Waves className="top-[22%] h-7 opacity-60 [&>svg]:animate-md-wave" fill="var(--color-tertiary)" />
