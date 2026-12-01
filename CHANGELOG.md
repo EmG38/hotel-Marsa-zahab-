@@ -2,6 +2,9 @@
 
 ## 2026-12-01
 
+### No vendor name on screen
+- The AI photo check is called **Marsa Vision** (was Riwaq Vision). Nothing on screen names an outside product: the system is presented as Marsa Dhahab's own (Abdul, 2026-12-01).
+
 ### Staff PIN: starting PIN, then your own; Forgot PIN and Change PIN; in-room food included
 - First sign-in: a housekeeper enters the simple starting PIN the manager gave them (0000 in this demo, shown as a hint) and then chooses their own 4-digit PIN, entered twice. Later sign-ins need their own PIN; a wrong PIN shakes the dots and says so.
 - "Forgot PIN?" on the PIN screen resets them to choosing a new PIN (simulated manager approval). "Change PIN" in the account sheet asks for the current PIN, then the new one twice.
