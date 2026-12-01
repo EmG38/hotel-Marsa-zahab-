@@ -3,6 +3,7 @@ import { useHotel } from "@/lib/hotel-store";
 import { useHkT } from "@/lib/housekeeper-i18n";
 import { PinLogin } from "@/components/mobile/PinLogin";
 import { Progress } from "@/components/ui/progress";
+import { Icon } from "@/components/Icon";
 import { BandVideo } from "@/components/housekeeper/BandVideo";
 import { cn } from "@/lib/utils";
 
@@ -86,20 +87,39 @@ function BandPairing({ staffId, onDone }: { staffId: string; onDone: () => void 
         {phase === "paired" ? t.t("bandPaired") : t.t("pairBandBody")}
       </p>
 
-      <div className="flex min-h-0 flex-1 items-center justify-center py-4">
-        <BandVideo pairing={phase === "pairing"} done={phase === "paired"} />
+      <div className="my-4 flex min-h-0 w-full flex-1 items-center justify-center">
+        <BandVideo className="aspect-[2/3] h-full max-h-[28rem] max-w-full" pairing={phase === "pairing"} />
       </div>
 
-      <div className="w-full max-w-[16rem]" aria-live="polite">
+      <div className="w-full hk-card bg-surface-container-lowest p-4 text-left shadow-soft" aria-live="polite">
+        <div className="flex items-center gap-2">
+          <span
+            className={cn(
+              "grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-300",
+              phase === "paired" ? "bg-success text-on-primary" : "bg-primary-container text-primary",
+            )}
+          >
+            <Icon name={phase === "paired" ? "check" : "contactless"} size={18} filled={phase !== "paired"} />
+          </span>
+          <span className="text-label min-w-0 flex-1 truncate font-semibold text-on-surface">{status}</span>
+          <span
+            className={cn(
+              "text-title font-semibold tabular-nums",
+              phase === "paired" ? "text-success" : "text-on-surface",
+            )}
+          >
+            {progress}%
+          </span>
+        </div>
         <Progress
           value={progress}
           aria-label={t.t("pairing")}
-          className={cn("h-2 transition-opacity duration-300", phase === "wait" && "opacity-40")}
+          className={cn(
+            "hk-progress mt-4 h-2 bg-surface-container",
+            phase === "pairing" && "hk-progress-live",
+            phase === "paired" && "[&>div]:bg-success",
+          )}
         />
-        <div className="text-label mt-2 flex items-center justify-between font-medium text-on-surface-variant">
-          <span>{status}</span>
-          <span className={cn("tabular-nums", phase === "paired" && "text-success")}>{progress}%</span>
-        </div>
       </div>
     </div>
   );
