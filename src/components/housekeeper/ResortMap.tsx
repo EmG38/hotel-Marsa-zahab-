@@ -182,6 +182,12 @@ export function ResortMap({
     };
   }, [done, here, queue, target, me]);
 
+  // Which way the arrow points: along the first step of the walk to the target (north when there is none).
+  const heading = useMemo(() => {
+    const next = current?.find((p) => Math.hypot(p[0] - me[0], p[1] - me[1]) > 0.5);
+    return next ? (Math.atan2(next[1] - me[1], next[0] - me[0]) * 180) / Math.PI + 90 : 0;
+  }, [current, me]);
+
   const goal = useMemo<VB>(() => {
     const inset = { t: insetTop + 16, b: insetBottom + 16, l: 16, r: 16 };
     if (zoom === "wing" && target) {
@@ -546,26 +552,31 @@ export function ResortMap({
           );
         })}
 
-        {/* You */}
+        {/* You: a Google-Maps-style navigation arrow pointing along the route to the next room. */}
         <g
-          transform={`translate(${me[0] - (at ? 9 * k : 0)} ${me[1] + (at ? 9 * k : 0)})`}
+          transform={`translate(${me[0] - (at ? 9 * k : 0)} ${me[1] + (at ? 9 * k : 0)}) rotate(${heading})`}
           pointerEvents="none"
         >
-          <circle r={8 * k} fill="#2563eb" fillOpacity={0.25}>
-            <animate
-              attributeName="r"
-              values={`${7 * k};${14 * k};${7 * k}`}
-              dur="2s"
-              repeatCount="indefinite"
-            />
-            <animate
-              attributeName="fill-opacity"
-              values="0.35;0;0.35"
-              dur="2s"
-              repeatCount="indefinite"
-            />
+          <defs>
+            <radialGradient id="hk-beam" cx="0.5" cy="1" r="1">
+              <stop offset="0" stopColor="#2563eb" stopOpacity="0.45" />
+              <stop offset="1" stopColor="#2563eb" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {/* heading beam */}
+          <path d={`M0 0 L${-11 * k} ${-26 * k} A${28 * k} ${28 * k} 0 0 1 ${11 * k} ${-26 * k} Z`} fill="url(#hk-beam)" />
+          <circle r={11 * k} fill="#2563eb" fillOpacity={0.18}>
+            <animate attributeName="r" values={`${10 * k};${16 * k};${10 * k}`} dur="2s" repeatCount="indefinite" />
+            <animate attributeName="fill-opacity" values="0.3;0;0.3" dur="2s" repeatCount="indefinite" />
           </circle>
-          <circle r={6 * k} fill="#2563eb" stroke="#ffffff" strokeWidth={2.2 * k} />
+          <path
+            d={`M0 ${-9 * k} L${7.5 * k} ${7.5 * k} L0 ${3.5 * k} L${-7.5 * k} ${7.5 * k} Z`}
+            fill="#2563eb"
+            stroke="#ffffff"
+            strokeWidth={2 * k}
+            strokeLinejoin="round"
+            style={{ filter: "drop-shadow(0 1px 1.5px rgba(0,0,0,0.35))" }}
+          />
         </g>
       </svg>
     </div>

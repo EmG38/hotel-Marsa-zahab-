@@ -2,6 +2,9 @@
 
 ## 2026-12-01
 
+### Map: you are a navigation arrow
+- On the housekeeper's resort map, the blue "you" dot is now a Google-Maps-style navigation arrow (blue with a white edge, a soft heading beam and the pulse). It points along the first step of the walk to the next room, or north when there is none. Abdul, 2026-12-01.
+
 ### Home's big cards in the same style as the room cards
 - Today's shift is now a compact white card with an orange wave and a cleaning icon (count, progress bar, % and minutes per room). Needs attention cards are smaller white cards with a wave in the wing's colour across the top, the room-type disc, Dirty pill, room number, type and wing. Abdul: the big gradient cards didn't look good; the small cards did.
 
