@@ -185,7 +185,7 @@ function HousekeeperHome() {
                 <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
               </div>
               <p className="text-label-sm mt-2 flex items-center gap-1 whitespace-nowrap text-on-surface-variant">
-                {pct}% {t.t("complete")} ·
+                {pct}% ·
                 <Icon name="schedule" size={12} />
                 {me.avgMinutes} {t.t("minPerRoom")}
               </p>
