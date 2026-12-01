@@ -2,6 +2,9 @@
 
 ## 2026-12-01
 
+### Home's big cards in the same style as the room cards
+- Today's shift is now a compact white card with an orange wave and a cleaning icon (count, progress bar, % and minutes per room). Needs attention cards are smaller white cards with a wave in the wing's colour across the top, the room-type disc, Dirty pill, room number, type and wing. Abdul: the big gradient cards didn't look good; the small cards did.
+
 ### Room cards without photos: one colour per wing
 - Room photos are gone from the housekeeper app. Each room card now has a soft wave in its wing's colour with a white disc and a line icon for the room type (Standard bed, Deluxe king bed, Suite sofa), like a habit-app card. Marina blue, Lagoon teal, Palm green, Dune sand, Oasis coral (`components/housekeeper/RoomArt.tsx`). The big cards (Today's shift, Needs attention) and the room header use the same wing colour as a full gradient with a large faint icon. The status dot and pill are unchanged.
 - Why: Abdul, 2026-12-01: replace room photos with something graphic where each colour stands for its wing.

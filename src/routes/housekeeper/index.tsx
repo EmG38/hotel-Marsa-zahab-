@@ -12,7 +12,7 @@ import type { HkDictKey } from "@/lib/housekeeper-i18n";
 import { HousekeeperNav } from "@/components/housekeeper/HousekeeperNav";
 import { RoomRow } from "@/components/housekeeper/RoomRow";
 import { GuestOrders } from "@/components/housekeeper/GuestOrders";
-import { RoomArtHero } from "@/components/housekeeper/RoomArt";
+import { ArtTile, RoomArtTop } from "@/components/housekeeper/RoomArt";
 import { LoginFlow } from "@/components/housekeeper/LoginFlow";
 import { sortByPriority } from "@/lib/housekeeper-room";
 import { useOnline } from "@/lib/use-online";
@@ -167,39 +167,28 @@ function HousekeeperHome() {
 
           <button
             onClick={() => navigate({ to: "/housekeeper/summary" })}
-            className="relative mx-5 mt-5 block h-52 w-[calc(100%-2.5rem)] overflow-hidden rounded-[28px] text-left shadow-soft active:scale-[0.99]"
+            className="relative mx-5 mt-5 flex w-[calc(100%-2.5rem)] items-stretch gap-2.5 overflow-hidden rounded-[22px] bg-surface-container-lowest p-3 pr-3.5 text-left shadow-soft active:scale-[0.99]"
           >
-            {myRooms[0] ? (
-              <RoomArtHero room={myRooms[0]} />
-            ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary" />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-            <span className="text-label-sm absolute left-4 top-4 inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1.5 font-semibold text-on-surface">
-              <Icon name="cleaning_services" size={14} filled className="text-primary" />
-              {t.t("todaysShift")}
-            </span>
-            <span className="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-white/25 text-white backdrop-blur">
-              <Icon name="arrow_outward" size={18} />
-            </span>
-            <div className="absolute inset-x-4 bottom-4 text-white">
-              <p className="text-4xl font-semibold tracking-tight">
+            <ArtTile hex="#E8892B" icon="cleaning_services" />
+            <span className="w-[78px] shrink-0" />
+            <div className="relative min-w-0 flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-label-sm font-semibold uppercase tracking-wide text-on-surface-subtle">{t.t("todaysShift")}</span>
+                <Icon name="arrow_outward" size={18} className="text-on-surface-variant" />
+              </div>
+              <p className="mt-0.5 text-[28px] font-semibold leading-tight tracking-tight text-on-surface">
                 {doneCount}
-                <span className="text-xl opacity-75">/{total}</span>
+                <span className="text-lg text-on-surface-subtle">/{total}</span>
+                <span className="text-label ml-2 font-normal text-on-surface-variant">{t.t("roomsCompleted")}</span>
               </p>
-              <p className="text-label opacity-90">{t.t("roomsCompleted")}</p>
-              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/25">
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-container">
                 <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
               </div>
-              <div className="mt-2.5 flex gap-1.5">
-                <span className="text-label-sm rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">
-                  {pct}% {t.t("complete")}
-                </span>
-                <span className="text-label-sm inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">
-                  <Icon name="schedule" size={12} />
-                  {me.avgMinutes} {t.t("minPerRoom")}
-                </span>
-              </div>
+              <p className="text-label-sm mt-2 flex items-center gap-1 whitespace-nowrap text-on-surface-variant">
+                {pct}% {t.t("complete")} ·
+                <Icon name="schedule" size={12} />
+                {me.avgMinutes} {t.t("minPerRoom")}
+              </p>
             </div>
           </button>
 
@@ -238,28 +227,20 @@ function HousekeeperHome() {
                     onClick={() =>
                       navigate({ to: "/housekeeper/room/$roomId", params: { roomId: r.id } })
                     }
-                    className="relative h-56 w-60 shrink-0 snap-start overflow-hidden rounded-[26px] text-left shadow-soft transition-transform active:scale-[0.97]"
+                    className="relative w-40 shrink-0 snap-start overflow-hidden rounded-[22px] bg-surface-container-lowest p-3 pt-[92px] text-left shadow-soft transition-transform active:scale-[0.97]"
                   >
-                    <RoomArtHero room={r} />
-                    <span className="text-label-sm absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-error px-2.5 py-1 font-semibold text-on-primary">
+                    <RoomArtTop room={r} />
+                    <span className="text-label-sm absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-error px-2 py-0.5 font-semibold text-on-primary">
                       <span className="size-1.5 rounded-full bg-white" />
                       {t.t("dirty")}
                     </span>
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-4 pt-12">
-                      <p className="text-2xl font-semibold tracking-tight text-white">{r.number}</p>
-                      <div className="mt-2 flex gap-1.5">
-                        <span className="text-label-sm inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-white backdrop-blur">
-                          <Icon name="bed" size={12} />
-                          {r.type}
-                        </span>
-                        {r.view === "gulf" && (
-                          <span className="text-label-sm inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-white backdrop-blur">
-                            <Icon name="waves" size={12} />
-                            {t.t("gulfView")}
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                    <p className="text-lg font-semibold leading-tight tracking-tight text-on-surface">
+                      {r.number}
+                      <span className="text-label-sm ml-1.5 font-normal text-on-surface-subtle">{r.type}</span>
+                    </p>
+                    <p className="text-label-sm mt-1 truncate text-on-surface-variant">
+                      {wings[r.wing].name}
+                    </p>
                   </button>
                 ))}
               </div>

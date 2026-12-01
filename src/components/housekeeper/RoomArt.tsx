@@ -24,8 +24,12 @@ export const roomTypeIcon = (type: string) => TYPE_ICON[type] ?? "bed";
 
 /** Left-hand wash for a list card: wavy-edged colour band plus a white disc with the room-type icon. */
 export function RoomArtTile({ room, className }: { room: Pick<Room, "wing" | "type">; className?: string }) {
+  return <ArtTile hex={wingHex(room.wing)} icon={roomTypeIcon(room.type)} className={className} />;
+}
+
+/** The same wash with any colour and icon (e.g. the Today's shift card). */
+export function ArtTile({ hex: c, icon, className }: { hex: string; icon: string; className?: string | undefined }) {
   const id = useId().replace(/:/g, "");
-  const c = wingHex(room.wing);
   return (
     <span className={cn("pointer-events-none absolute inset-y-0 left-0 w-[104px]", className)} aria-hidden="true">
       <svg viewBox="0 0 104 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
@@ -43,7 +47,33 @@ export function RoomArtTile({ room, className }: { room: Pick<Room, "wing" | "ty
         className="absolute left-[14px] top-1/2 grid size-[46px] -translate-y-1/2 place-items-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]"
         style={{ color: c }}
       >
-        <Icon name={roomTypeIcon(room.type)} size={24} />
+        <Icon name={icon} size={24} />
+      </span>
+    </span>
+  );
+}
+
+/** Top wash for a small square card (Needs attention): wavy colour band across the top with the room-type disc. */
+export function RoomArtTop({ room, className }: { room: Pick<Room, "wing" | "type">; className?: string }) {
+  const id = useId().replace(/:/g, "");
+  const c = wingHex(room.wing);
+  return (
+    <span className={cn("pointer-events-none absolute inset-x-0 top-0 h-[84px]", className)} aria-hidden="true">
+      <svg viewBox="0 0 100 84" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        <defs>
+          <linearGradient id={`t${id}`} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor={c} stopOpacity="0.5" />
+            <stop offset="1" stopColor={c} stopOpacity="0.12" />
+          </linearGradient>
+        </defs>
+        <path d="M0 0 H100 V58 C80 74 62 50 44 64 C28 76 12 62 0 70 Z" fill={`url(#t${id})`} />
+        <path d="M0 0 H100 V40 C78 56 60 34 40 48 C24 58 10 46 0 52 Z" fill={c} fillOpacity="0.22" />
+      </svg>
+      <span
+        className="absolute left-3 top-3 grid size-11 place-items-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]"
+        style={{ color: c }}
+      >
+        <Icon name={roomTypeIcon(room.type)} size={22} />
       </span>
     </span>
   );
