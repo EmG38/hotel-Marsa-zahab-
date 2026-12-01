@@ -2,6 +2,11 @@
 
 ## 2026-12-01
 
+### No in-room dining; the centre button is Up next
+- The guest room page no longer offers In-room dining (Housekeeping, Something not working, Front desk, Emergency remain; the odd last card spans the row).
+- The housekeeper's raised centre button is now **Up next**: it shows the AI's next room number and opens that room (Summary when nothing is left). It replaced the QR Scan button, since the wristband tap already tells the app which room she is in. The scan screen still exists but is no longer in the bar.
+- Why: Abdul, 2026-12-01.
+
 ### No vendor name on screen
 - The AI photo check is called **Ai Vision** (was Riwaq Vision), the same name as the dashboard. Nothing on screen names an outside product: the system is presented as Marsa Dhahab's own (Abdul, 2026-12-01).
 

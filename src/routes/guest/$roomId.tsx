@@ -473,11 +473,12 @@ function GuestRoomPage() {
         <section>
           <p className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-[#7d766b]">How can we help?</p>
           <div className="grid grid-cols-2 gap-2.5">
-            {CATEGORIES.map((c) => (
+            {/* In-room dining is not offered (owner, 2026-12-01). */}
+            {CATEGORIES.filter((c) => c.id !== "dining").map((c) => (
               <button
                 key={c.id}
                 onClick={() => setView({ k: "category", id: c.id })}
-                className="flex min-h-[132px] flex-col justify-between rounded-3xl border border-[#efebe4] bg-white p-4 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04)] active:scale-[0.98]"
+                className="odd:last:col-span-2 flex min-h-[132px] flex-col justify-between rounded-3xl border border-[#efebe4] bg-white p-4 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04)] active:scale-[0.98]"
               >
                 <span className="grid size-11 place-items-center rounded-2xl bg-[#fdf0dc] text-[#b8701a]">
                   <Icon name={c.icon} size={22} filled />

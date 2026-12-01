@@ -1,13 +1,21 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Icon } from "@/components/Icon";
 import { useHkT } from "@/lib/housekeeper-i18n";
+import { useHotel } from "@/lib/hotel-store";
+import { sortByPriority } from "@/lib/housekeeper-room";
 import { cn } from "@/lib/utils";
 
-/** Housekeeper bottom bar: two side tabs and a raised centre Scan Room button
- * sitting in a notch cut into the bar. */
+/** Housekeeper bottom bar: two side tabs and a raised centre "Up next" button
+ * sitting in a notch cut into the bar. It opens the AI's next room. It replaced
+ * the QR Scan button (owner, 2026-12-01): the wristband tap already tells the
+ * app which room she is in, so scanning a room QR is no longer needed. */
 export function HousekeeperNav({ active }: { active: "home" | "summary" | "scan" }) {
   const navigate = useNavigate();
   const t = useHkT();
+  const { rooms, currentStaffId } = useHotel();
+  const next = sortByPriority(
+    rooms.filter((r) => r.attendantId === currentStaffId && (r.status === "dirty" || r.status === "in_progress")),
+  )[0];
   const side = (key: "home" | "summary", icon: string, label: string, to: "/housekeeper" | "/housekeeper/summary") => (
     <button
       onClick={() => navigate({ to })}
@@ -31,16 +39,27 @@ export function HousekeeperNav({ active }: { active: "home" | "summary" | "scan"
           {side("summary", "fact_check", t.t("summary"), "/housekeeper/summary")}
         </nav>
         <button
-          onClick={() => navigate({ to: "/housekeeper/scan" })}
-          aria-label="Scan room"
+          onClick={() =>
+            next
+              ? navigate({ to: "/housekeeper/room/$roomId", params: { roomId: next.id } })
+              : navigate({ to: "/housekeeper/summary" })
+          }
+          aria-label={next ? `${t.t("upNext")}: ${t.t("room")} ${next.number}` : t.t("upNext")}
           className={cn(
             "absolute left-1/2 top-0 grid size-[62px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-primary text-on-primary shadow-[0_8px_20px_-6px_rgb(20_35_63/0.5)] ring-4 ring-surface-container-lowest/0 transition-transform active:scale-95",
           )}
         >
-          <Icon name="qr_code_scanner" size={28} filled />
+          {next ? (
+            <span className="flex flex-col items-center leading-none">
+              <Icon name="near_me" size={20} filled />
+              <span className="mt-0.5 text-[13px] font-bold tabular-nums">{next.number}</span>
+            </span>
+          ) : (
+            <Icon name="task_alt" size={28} />
+          )}
         </button>
-        <span className="pointer-events-none absolute left-1/2 top-[42px] -translate-x-1/2 text-label-sm font-semibold text-on-surface-variant">
-          Scan
+        <span className="pointer-events-none absolute left-1/2 top-[42px] -translate-x-1/2 whitespace-nowrap text-label-sm font-semibold text-on-surface-variant">
+          {t.t("upNext")}
         </span>
       </div>
     </div>
