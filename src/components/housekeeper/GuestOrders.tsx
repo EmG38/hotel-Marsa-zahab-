@@ -14,7 +14,8 @@ function useMyOrders() {
   return useMemo(
     () =>
       smart.orders
-        .filter((o) => o.dept === "housekeeping" && o.staffId === currentStaffId && o.status !== "delivered")
+        // No food: in-room dining is not offered (owner, 2026-12-01).
+        .filter((o) => o.dept === "housekeeping" && o.category !== "dining" && o.staffId === currentStaffId && o.status !== "delivered")
         .sort((a, b) => a.sentAt - b.sentAt),
     [smart.orders, currentStaffId],
   );
@@ -139,7 +140,7 @@ function OrderCard({
   const late = lateBy(o, now) > 0;
   const mins = Math.max(0, Math.floor((now - o.sentAt) / 60_000));
   const hint =
-    o.category === "dining" ? t.t("fromKitchen") : o.category === "repairs" ? t.t("callMaintenance") : null;
+    o.category === "repairs" ? t.t("callMaintenance") : null;
   return (
     <li className={cn("hk-card bg-surface-container-lowest p-3.5 shadow-soft", late && "ring-1 ring-error/40")}>
       <div className="flex items-center gap-2">
@@ -175,7 +176,7 @@ function OrderCard({
       {o.note && <p className="text-label mt-2 rounded-xl bg-surface-container px-3 py-2 text-on-surface-variant">“{o.note}”</p>}
       {hint && (
         <p className="text-label-sm mt-2 flex items-center gap-1 text-on-surface-subtle">
-          <Icon name={o.category === "dining" ? "restaurant" : "engineering"} size={14} />
+          <Icon name="engineering" size={14} />
           {hint}
         </p>
       )}

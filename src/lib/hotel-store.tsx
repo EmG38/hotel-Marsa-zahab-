@@ -167,6 +167,8 @@ export function HotelProvider({ children }: { children: ReactNode }) {
         ? {
             ...saved,
             taps: {},
+            // No in-room dining (owner, 2026-12-01): food requests saved earlier never reach the housekeeper.
+            orders: saved.orders.filter((o) => o.category !== "dining" && !o.lines.some((l) => ITEMS.some((i) => i.category === "dining" && i.id === l.itemId))),
             // Saved before guest services existed, or before in-room food became included (no food on a bill):
             // start the day's requests again.
             ...((saved.orders.length === 0 && Object.keys(saved.folio).length === 0) ||
@@ -406,6 +408,10 @@ export function HotelProvider({ children }: { children: ReactNode }) {
     (roomId: string, category: CategoryId | "sos", lines: OrderLine[], note?: string) => {
       const room = roomsRef.current.find((r) => r.id === roomId);
       if (!room) return null;
+      // In-room dining is not offered (owner, 2026-12-01).
+      if (category === "dining") return null;
+      lines = lines.filter((l) => !ITEMS.some((i) => i.category === "dining" && i.id === l.itemId));
+      if (!lines.length) return null;
       const dept = category === "sos" ? "security" : categoryById(category).dept;
       const earlier = smartRef.current.orders.filter((o) => o.roomId === roomId);
       const charge = priceLines(lines, earlier).reduce((n, l) => n + l.amount, 0);

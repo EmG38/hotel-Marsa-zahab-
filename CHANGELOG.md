@@ -2,6 +2,9 @@
 
 ## 2026-12-01
 
+### No food in the housekeeper's guest requests
+- Food requests saved before in-room dining was removed are dropped when the app loads, the store refuses new food orders, and the housekeeper's Guest requests sheet never lists a dining order (the "Pick up from the kitchen" hint is gone). Abdul, 2026-12-01.
+
 ### Splash: a real beach at the bottom
 - The splash's bottom is redrawn as one scene: open sea from a hazy horizon down to the shore (lighter far away, deeper near the beach, three slow swells), a white foam line that washes in and out, then wet and dry sand in front. The sea runs behind the sand, so the old gaps and the dark navy band are gone; the sky is blue at the top and a warm sunlit haze at the horizon (no white band in the middle), and the beach scene takes the bottom 40%. Abdul, 2026-12-01.
 
