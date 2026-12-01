@@ -5,7 +5,7 @@ import vanityPhoto from "@/assets/photos/inspect-vanity.jpg";
 import showerPhoto from "@/assets/photos/inspect-shower.jpg";
 
 /** Name shown wherever the AI photo inspection signs off a room. */
-export const AI_INSPECTOR = "Marsa Vision";
+export const AI_INSPECTOR = "Ai Vision";
 
 type Box = NonNullable<AiFinding["box"]>;
 
