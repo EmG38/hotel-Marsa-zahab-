@@ -12,6 +12,7 @@ import type { HkDictKey } from "@/lib/housekeeper-i18n";
 import { HousekeeperNav } from "@/components/housekeeper/HousekeeperNav";
 import { RoomRow } from "@/components/housekeeper/RoomRow";
 import { GuestOrders } from "@/components/housekeeper/GuestOrders";
+import { RoomArtHero } from "@/components/housekeeper/RoomArt";
 import { LoginFlow } from "@/components/housekeeper/LoginFlow";
 import { sortByPriority } from "@/lib/housekeeper-room";
 import { useOnline } from "@/lib/use-online";
@@ -168,8 +169,8 @@ function HousekeeperHome() {
             onClick={() => navigate({ to: "/housekeeper/summary" })}
             className="relative mx-5 mt-5 block h-52 w-[calc(100%-2.5rem)] overflow-hidden rounded-[28px] text-left shadow-soft active:scale-[0.99]"
           >
-            {myRooms[0]?.photo ? (
-              <img src={myRooms[0].photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            {myRooms[0] ? (
+              <RoomArtHero room={myRooms[0]} />
             ) : (
               <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary" />
             )}
@@ -239,23 +240,7 @@ function HousekeeperHome() {
                     }
                     className="relative h-56 w-60 shrink-0 snap-start overflow-hidden rounded-[26px] text-left shadow-soft transition-transform active:scale-[0.97]"
                   >
-                    {r.photo ? (
-                      <img
-                        src={r.photo}
-                        alt=""
-                        className="absolute inset-0 h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-error/80 to-error" />
-                    )}
-                    {!r.photo && (
-                      <Icon
-                        name="bed"
-                        size={56}
-                        className="absolute -bottom-2 -right-2 text-white/20"
-                        filled
-                      />
-                    )}
+                    <RoomArtHero room={r} />
                     <span className="text-label-sm absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-error px-2.5 py-1 font-semibold text-on-primary">
                       <span className="size-1.5 rounded-full bg-white" />
                       {t.t("dirty")}

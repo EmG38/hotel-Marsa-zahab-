@@ -5,6 +5,7 @@ import { useHotel } from "@/lib/hotel-store";
 import { Button, Chip } from "@/components/ui-kit";
 import { Icon } from "@/components/Icon";
 import { MobileFrame } from "@/components/MobileFrame";
+import { RoomArtHero } from "@/components/housekeeper/RoomArt";
 import { useHkT, timeAgo } from "@/lib/housekeeper-i18n";
 import { useOnline } from "@/lib/use-online";
 import { wings, skipReasons, zoneLabel } from "@/lib/mock-data";
@@ -23,13 +24,6 @@ import {
 export const Route = createFileRoute("/housekeeper/room/$roomId")({
   component: RoomDetail,
 });
-
-const heroTone: Record<string, string> = {
-  dirty: "from-error/80 to-error",
-  in_progress: "from-warning/80 to-warning",
-  clean: "from-info/80 to-info",
-  inspected: "from-success/80 to-success",
-};
 
 const pillTone: Record<string, string> = {
   dirty: "bg-error/10 text-error",
@@ -103,26 +97,9 @@ function RoomDetail() {
     <MobileFrame dark>
       <div className="flex flex-1 flex-col overflow-y-auto">
         <div className="relative flex h-80 shrink-0 flex-col justify-between overflow-hidden p-5 pb-12 pt-14">
-          {room.photo ? (
-            <>
-              <img
-                src={room.photo}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/35" />
-            </>
-          ) : (
-            <>
-              <div className={cn("absolute inset-0 bg-gradient-to-br", heroTone[status])} />
-              <Icon
-                name="bed"
-                size={140}
-                filled
-                className="pointer-events-none absolute -bottom-6 -right-6 text-white/15"
-              />
-            </>
-          )}
+          {/* No room photos (owner, 2026-12-01): the wing's colour and the room-type icon. */}
+          <RoomArtHero room={room} />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/20" />
           <div className="relative flex items-start justify-between">
             <button
               onClick={() => navigate({ to: "/housekeeper" })}

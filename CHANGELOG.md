@@ -2,6 +2,10 @@
 
 ## 2026-12-01
 
+### Room cards without photos: one colour per wing
+- Room photos are gone from the housekeeper app. Each room card now has a soft wave in its wing's colour with a white disc and a line icon for the room type (Standard bed, Deluxe king bed, Suite sofa), like a habit-app card. Marina blue, Lagoon teal, Palm green, Dune sand, Oasis coral (`components/housekeeper/RoomArt.tsx`). The big cards (Today's shift, Needs attention) and the room header use the same wing colour as a full gradient with a large faint icon. The status dot and pill are unchanged.
+- Why: Abdul, 2026-12-01: replace room photos with something graphic where each colour stands for its wing.
+
 ### No in-room dining; the centre button is Up next
 - The guest room page no longer offers In-room dining (Housekeeping, Something not working, Front desk, Emergency remain; the odd last card spans the row).
 - The housekeeper's raised centre button is now **Up next**: it shows the AI's next room number and opens that room (Summary when nothing is left). It replaced the QR Scan button, since the wristband tap already tells the app which room she is in. The scan screen still exists but is no longer in the bar.
