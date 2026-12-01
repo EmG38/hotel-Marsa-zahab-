@@ -13,20 +13,24 @@ import { Toaster } from "@/components/ui/sonner";
 import { useRouterState } from "@tanstack/react-router";
 
 /* iOS-style navigation: a deeper screen pushes in from the right, going back slides
- * in from the left. Each route renders its own frame, so the last path lives here. */
+ * in from the left, a tab switch cross-fades. The frame usually stays mounted across
+ * routes (same place in the tree), so the direction is worked out on every path change;
+ * when a new frame mounts (another persona) the last path is remembered here. */
 let lastPath: string | null = null;
+function directionFor(prev: string | null, path: string) {
+  if (prev === null || prev === path) return "";
+  const depth = (p: string) => p.split("/").filter(Boolean).length;
+  return depth(path) > depth(prev) ? "ios-push" : depth(path) < depth(prev) ? "ios-pop" : "ios-fade";
+}
 function useIosTransition() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const [dir] = useState(() => {
-    const prev = lastPath;
-    if (prev === null || prev === path) return "";
-    const depth = (p: string) => p.split("/").filter(Boolean).length;
-    return depth(path) > depth(prev) ? "ios-push" : depth(path) < depth(prev) ? "ios-pop" : "ios-fade";
-  });
+  const memo = useRef<{ path: string; dir: string } | null>(null);
+  if (!memo.current) memo.current = { path, dir: directionFor(lastPath, path) };
+  else if (memo.current.path !== path) memo.current = { path, dir: directionFor(memo.current.path, path) };
   useEffect(() => {
     lastPath = path;
   }, [path]);
-  return dir;
+  return memo.current;
 }
 
 function useClock() {
@@ -120,7 +124,8 @@ export function MobileFrame({ children, dark = false }: { children: ReactNode; d
 
           <PhoneOverlayContext.Provider value={overlayApi}>
             <div
-              className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto", dark && "-mt-11", transition)}
+              key={transition.path}
+              className={cn("ios-screen flex min-h-0 flex-1 flex-col overflow-y-auto", dark && "-mt-11", transition.dir)}
             >
               {children}
             </div>

@@ -397,11 +397,33 @@
 @keyframes ios-pop { from { transform: translateX(-30%); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes ios-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ios-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
-.ios-push { animation: ios-push .5s cubic-bezier(.32,.72,0,1) both; }
-.ios-pop { animation: ios-pop .45s cubic-bezier(.32,.72,0,1) both; }
-.ios-fade { animation: ios-fade .25s ease-out both; }
+.ios-push, .ios-screen.ios-push { animation: ios-push .5s cubic-bezier(.32,.72,0,1) both; }
+.ios-pop, .ios-screen.ios-pop { animation: ios-pop .45s cubic-bezier(.32,.72,0,1) both; }
+.ios-fade, .ios-screen.ios-fade { animation: ios-fade .25s ease-out both; }
 .phone-overlay > div { animation: ios-fade .3s ease-out both; }
 .phone-overlay > div > div:last-child { animation: ios-sheet-up .5s cubic-bezier(.32,.72,0,1) both; }
 @media (prefers-reduced-motion: reduce) {
   .ios-push, .ios-pop, .ios-fade, .phone-overlay > div, .phone-overlay > div > div:last-child { animation: none; }
+}
+
+/* ---- More iPhone motion: content settles in, tab icons bounce, rows highlight on press ---- */
+@keyframes ios-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes ios-bounce { 0% { transform: scale(1); } 35% { transform: scale(.82); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+/* Each block of a screen rises in, one after another (first 10 blocks). */
+.ios-screen > * > :not(.absolute):not(.fixed):not(.ios-screen) { animation: ios-rise .5s cubic-bezier(.32,.72,0,1) both; }
+.ios-screen > * > :nth-child(2) { animation-delay: .04s; }
+.ios-screen > * > :nth-child(3) { animation-delay: .08s; }
+.ios-screen > * > :nth-child(4) { animation-delay: .12s; }
+.ios-screen > * > :nth-child(5) { animation-delay: .16s; }
+.ios-screen > * > :nth-child(6) { animation-delay: .2s; }
+.ios-screen > * > :nth-child(7) { animation-delay: .24s; }
+.ios-screen > * > :nth-child(8) { animation-delay: .28s; }
+.ios-screen > * > :nth-child(n+9) { animation-delay: .32s; }
+/* The active tab's icon bounces when you land on it. */
+.hk-frame nav [aria-current="page"] .material-symbols-rounded { animation: ios-bounce .45s cubic-bezier(.32,.72,0,1); }
+/* Pressed rows and cards dim slightly, like a UITableView cell. */
+.hk-frame button { transition: transform .2s cubic-bezier(.32,.72,0,1), opacity .2s, background-color .2s; }
+.hk-frame button:active { opacity: .85; }
+@media (prefers-reduced-motion: reduce) {
+  .ios-screen > * > *, .hk-frame nav [aria-current="page"] .material-symbols-rounded { animation: none; }
 }

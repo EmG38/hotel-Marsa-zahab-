@@ -2,6 +2,11 @@
 
 ## 2026-12-01
 
+### iPhone motion everywhere in the phone apps
+- Screen push / pop now really plays: the phone frame stays mounted across routes, so the direction is worked out on every path change and the screen is re-keyed to replay it (it only played on the first screen before). Deeper screen pushes in from the right, back slides in from the left, a tab switch cross-fades.
+- The guest page's own screens (home → category → review → tracking, emergency) push and pop the same way inside Safari.
+- Every screen's blocks rise in one after another (40 ms apart), the active tab icon bounces when you land on it, pressed buttons dim slightly like iOS rows. Bottom sheets keep their spring. Reduced motion turns all of it off. (`MobileFrame.tsx`, `SafariFrame.tsx`, `guest/$roomId.tsx`, `styles.css`)
+
 ### Housekeeper: guest requests collapsed into one row, iPhone motion
 - Home no longer shows the guest requests open. It shows one quiet row: the item pictures side by side, "Guest requests · N" and the room numbers (red outline when one is late). Tapping it opens a bottom sheet with each request: room, how long ago, New / On the way / Late, each item as a large picture with × quantity, the guest's note, kitchen / maintenance hint, and On my way → Delivered. Delivered removes the request; the sheet closes and the row disappears when nothing is left.
 - Kept small: when a housekeeper signs in she gets one request on one of her occupied rooms (2 Bath towels, 2 Water bottles) if she has none open. The busier seed (karak tea on the way) is gone.

@@ -150,7 +150,15 @@ function GuestRoomPage() {
   const { roomId } = Route.useParams();
   const { roomById, reservations, smart, placeOrder, staffById } = useHotel();
   const room = roomById(roomId);
-  const [view, setView] = useState<View>({ k: "home" });
+  const [view, setViewRaw] = useState<View>({ k: "home" });
+  // iOS motion between the page's own screens: deeper pushes in, back slides in from the left.
+  const [motion, setMotion] = useState("");
+  const depth = (v: View) => (v.k === "home" ? 0 : v.k === "category" || v.k === "sos" ? 1 : 2);
+  const setView = (next: View) => {
+    setMotion(depth(next) > depth(view) ? "ios-push" : depth(next) < depth(view) ? "ios-pop" : "ios-fade");
+    setViewRaw(next);
+  };
+  const screenKey = view.k + ("id" in view ? view.id : "") + ("orderId" in view ? view.orderId : "");
   const [basket, setBasket] = useState<Record<string, number>>({});
   const [note, setNote] = useState("");
 
@@ -216,7 +224,7 @@ function GuestRoomPage() {
     const total = priced.reduce((n, l) => n + l.amount, 0);
     const count = lines.reduce((n, l) => n + l.qty, 0);
     return (
-      <SafariFrame>
+      <SafariFrame screenKey={screenKey} motion={motion}>
         {header(cat.name, { k: "home" }, `Room ${room.number}`)}
         <ul className="space-y-2 px-4 pb-28 pt-3">
           {ITEMS.filter((i) => i.category === cat.id).map((item) => (
@@ -267,7 +275,7 @@ function GuestRoomPage() {
             ? `${hk} sends our maintenance team`
             : `${hk}, your housekeeper, brings it`;
     return (
-      <SafariFrame>
+      <SafariFrame screenKey={screenKey} motion={motion}>
         {header("Check your request", { k: "category", id: cat.id }, cat.name)}
         <div className="space-y-4 px-4 pb-6 pt-4">
           <ul className="divide-y divide-[#f1ede6] rounded-3xl border border-[#efebe4] bg-white px-3">
@@ -347,7 +355,7 @@ function GuestRoomPage() {
             : "Request sent";
       const priced = priceLines(order.lines, myOrders.filter((o) => o.sentAt < order.sentAt));
       return (
-        <SafariFrame>
+        <SafariFrame screenKey={screenKey} motion={motion}>
           {header(sos ? "Emergency" : "Your request", { k: "home" }, `Room ${room.number} · ${order.id}`)}
           <div className="space-y-4 px-4 pb-6 pt-4">
             <div className={cn("rounded-3xl p-5", sos ? "bg-[#fdecea]" : "bg-[#f8f5f0]")}>
@@ -395,7 +403,7 @@ function GuestRoomPage() {
   /* ───────── SOS confirm ───────── */
   if (view.k === "sos") {
     return (
-      <SafariFrame>
+      <SafariFrame screenKey={screenKey} motion={motion}>
         {header("Emergency", { k: "home" }, `Room ${room.number}`)}
         <div className="flex flex-col items-center px-6 pb-8 pt-10 text-center">
           <span className="grid size-24 place-items-center rounded-full bg-[#fdecea] text-[#c62828]">
@@ -426,7 +434,7 @@ function GuestRoomPage() {
   const open = myOrders.filter((o) => o.status !== "delivered");
   const done = myOrders.filter((o) => o.status === "delivered").slice(0, 4);
   return (
-    <SafariFrame>
+    <SafariFrame screenKey={screenKey} motion={motion}>
       <div className="relative overflow-hidden bg-[#012947] px-5 pb-7 pt-5 text-white">
         <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-[#e99023]/25 blur-3xl" />
         <div className="relative flex items-center gap-2">

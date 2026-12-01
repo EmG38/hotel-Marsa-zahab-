@@ -7,11 +7,24 @@ import { Icon } from "@/components/Icon";
  * a guest sees it after scanning the QR card in the room (no app to install).
  * Safari's address bar and toolbar sit at the bottom, as on iOS.
  */
-export function SafariFrame({ children, host = "marsadhahab.com" }: { children: ReactNode; host?: string }) {
+export function SafariFrame({
+  children,
+  host = "marsadhahab.com",
+  screenKey,
+  motion = "",
+}: {
+  children: ReactNode;
+  host?: string;
+  /** Changes when the page shows another of its screens, so the motion replays. */
+  screenKey?: string;
+  motion?: string;
+}) {
   return (
     <MobileFrame>
       <div className="flex min-h-0 flex-1 flex-col bg-white">
-        <div className="relative min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <div key={screenKey} className={`ios-screen relative min-h-0 flex-1 overflow-y-auto ${motion}`}>
+          {children}
+        </div>
         <div className="shrink-0 border-t border-black/5 bg-[#f6f6f7]/95 px-3 pb-7 pt-2 backdrop-blur">
           <div className="flex items-center gap-2">
             <span className="grid size-9 place-items-center rounded-full bg-white text-[#1c1c1e] shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
