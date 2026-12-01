@@ -50,6 +50,7 @@ import {
 import { currentHkT } from "./housekeeper-i18n";
 import {
   categoryById,
+  ITEMS,
   orderText,
   priceLines,
   type CategoryId,
@@ -166,8 +167,10 @@ export function HotelProvider({ children }: { children: ReactNode }) {
         ? {
             ...saved,
             taps: {},
-            // Saved before guest services existed: add the day's first requests.
-            ...(saved.orders.length === 0 && Object.keys(saved.folio).length === 0
+            // Saved before guest services existed, or before in-room food became included (no food on a bill):
+            // start the day's requests again.
+            ...((saved.orders.length === 0 && Object.keys(saved.folio).length === 0) ||
+            Object.values(saved.folio).flat().some((l) => ITEMS.some((i) => i.name === l.label && i.pricing.kind === "included"))
               ? seedOrders(baseRooms, Date.now())
               : {}),
           }

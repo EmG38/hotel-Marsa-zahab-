@@ -22,9 +22,23 @@ export function LoginFlow() {
     <PinLogin
       roster={staff}
       onComplete={setPending}
-      signInLabel={t.t("signIn")}
-      pinPrompt={t.t("enterPin")}
-      switchUserLabel={t.t("switchUser")}
+      labels={{
+        signIn: t.t("signIn"),
+        enterPin: t.t("enterPin"),
+        switchUser: t.t("switchUser"),
+        firstPinHint: t.t("firstPinHint"),
+        wrongPin: t.t("wrongPin"),
+        choosePin: t.t("choosePin"),
+        choosePinHint: t.t("choosePinHint"),
+        confirmPin: t.t("confirmPin"),
+        pinMismatch: t.t("pinMismatch"),
+        samePin: t.t("samePin"),
+        forgotPin: t.t("forgotPin"),
+        resetPinTitle: t.t("resetPinTitle"),
+        resetPinBody: t.t("resetPinBody"),
+        resetPin: t.t("resetPin"),
+        cancel: t.t("cancel"),
+      }}
     />
   );
 }

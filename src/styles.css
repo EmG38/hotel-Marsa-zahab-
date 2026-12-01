@@ -427,3 +427,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ios-screen > * > *, .hk-frame nav [aria-current="page"] .material-symbols-rounded { animation: none; }
 }
+
+/* Wrong PIN: the dots shake once (staff sign-in, Change PIN). */
+@keyframes pin-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pin-shake{animation:pin-shake .35s ease-in-out}
+@media (prefers-reduced-motion:reduce){.pin-shake{animation:none}}

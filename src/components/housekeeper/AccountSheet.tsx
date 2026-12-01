@@ -6,6 +6,8 @@ import { usePhoneOverlay } from "@/components/MobileFrame";
 import { Avatar } from "@/components/ui-kit";
 import { Icon } from "@/components/Icon";
 import { roomPlace } from "@/lib/smart-engine";
+import { PinPad } from "@/components/mobile/PinLogin";
+import { START_PIN, checkPin, setOwnPin } from "@/lib/staff-pins";
 
 const HOLD_MS = 3000;
 
@@ -116,11 +118,19 @@ export function AccountSheet() {
         </div>
 
         <button
+          onClick={() => overlay.open(<ChangePinSheet />)}
+          className="mt-4 flex w-full items-center justify-center gap-2 hk-card border border-outline-variant bg-surface-container-lowest py-3 text-label font-semibold text-on-surface active:scale-[0.98]"
+        >
+          <Icon name="password" size={18} />
+          {t.t("changePin")}
+        </button>
+
+        <button
           onClick={() => {
             overlay.close();
             setCurrentStaffId(null);
           }}
-          className="mt-4 flex w-full items-center justify-center gap-2 hk-card border border-outline-variant bg-surface-container-lowest py-3 text-label font-semibold text-on-surface active:scale-[0.98]"
+          className="mt-2.5 flex w-full items-center justify-center gap-2 hk-card border border-outline-variant bg-surface-container-lowest py-3 text-label font-semibold text-on-surface active:scale-[0.98]"
         >
           <Icon name="logout" size={18} />
           {band ? t.t("signOffReturnBand") : t.t("switchUser")}
@@ -182,6 +192,72 @@ function SosConfirm() {
         >
           {t.t("imSafe")}
         </button>
+      </div>
+    </div>
+  );
+}
+
+/** Current PIN → new PIN → same again. Saved on this device (demo). */
+function ChangePinSheet() {
+  const { currentStaffId } = useHotel();
+  const overlay = usePhoneOverlay();
+  const t = useHkT();
+  const [stage, setStage] = useState<"current" | "new" | "confirm">("current");
+  const [pin, setPin] = useState("");
+  const [first, setFirst] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  function fail(msg: string) {
+    navigator.vibrate?.(80);
+    setError(msg);
+    setTimeout(() => setPin(""), 350);
+  }
+  function full(next: string) {
+    if (!currentStaffId) return;
+    if (stage === "current") {
+      if (checkPin(currentStaffId, next) === "wrong") return fail(t.t("wrongPin"));
+      setStage("new");
+      setPin("");
+      return;
+    }
+    if (stage === "new") {
+      if (next === START_PIN) return fail(t.t("samePin"));
+      setFirst(next);
+      setStage("confirm");
+      setPin("");
+      return;
+    }
+    if (next !== first) {
+      setStage("new");
+      return fail(t.t("pinMismatch"));
+    }
+    setOwnPin(currentStaffId, next);
+    setDone(true);
+    toast.success(t.t("pinSaved"));
+    setTimeout(overlay.close, 700);
+  }
+
+  const prompt = stage === "current" ? t.t("currentPin") : stage === "new" ? t.t("choosePin") : t.t("confirmPin");
+  return (
+    <div className="flex h-full flex-col justify-end bg-black/40" onClick={overlay.close}>
+      <div className="flex flex-col items-center rounded-t-[32px] bg-surface p-5 pb-9 shadow-soft" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-outline-variant" />
+        <p className="text-lg font-semibold text-on-surface">{t.t("changePin")}</p>
+        <p className="text-label mt-1 font-semibold text-on-surface">{prompt}</p>
+        <p className={`text-label-sm mt-1 min-h-[1.5em] text-center ${error ? "text-error" : "text-on-surface-variant"}`} aria-live="polite">
+          {error ?? (stage === "new" ? t.t("choosePinHint") : "")}
+        </p>
+        <PinPad
+          value={pin}
+          onChange={(v) => {
+            setError(null);
+            setPin(v);
+          }}
+          onFull={full}
+          success={done}
+          error={!!error}
+        />
       </div>
     </div>
   );

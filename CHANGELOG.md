@@ -2,6 +2,13 @@
 
 ## 2026-12-01
 
+### Staff PIN: starting PIN, then your own; Forgot PIN and Change PIN; in-room food included
+- First sign-in: a housekeeper enters the simple starting PIN the manager gave them (0000 in this demo, shown as a hint) and then chooses their own 4-digit PIN, entered twice. Later sign-ins need their own PIN; a wrong PIN shakes the dots and says so.
+- "Forgot PIN?" on the PIN screen resets them to choosing a new PIN (simulated manager approval). "Change PIN" in the account sheet asks for the current PIN, then the new one twice.
+- PINs are kept on this device in `md-staff-pins` (`src/lib/staff-pins.ts`); `PinLogin` now has a reusable `PinPad`. English and Hindi copy added.
+- In-room dining is Included (no price on any food item), so food never reaches the room bill. The seeded delivered order is now a bathrobe (QAR 120 on the bill); a saved state that still has food on a bill starts the day's requests again.
+- Why: Abdul wants the staff app and the Riwaq dashboard to match: the dashboard gives a 4-digit starting PIN (e.g. 0000 or 1234) and the phone asks for a new PIN at the first sign-in, with a PIN reset in the app. He also said in-room food should be included.
+
 ### iPhone motion everywhere in the phone apps
 - Screen push / pop now really plays: the phone frame stays mounted across routes, so the direction is worked out on every path change and the screen is re-keyed to replay it (it only played on the first screen before). Deeper screen pushes in from the right, back slides in from the left, a tab switch cross-fades.
 - The guest page's own screens (home → category → review → tracking, emergency) push and pop the same way inside Safari.

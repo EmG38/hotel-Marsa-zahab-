@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/routes/guest/index.tsx"
+        ],
+        "createdAt": "2026-12-01T14:21:55.599Z",
+        "reason": "Claude triage: L89 is the camera viewfinder's four corner brackets on the QR scan screen, not a card accent"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/routes/guest/index.tsx"
+        ],
+        "createdAt": "2026-12-01T14:21:56.154Z",
+        "reason": "Claude triage: L89 is the camera viewfinder's four rounded corner brackets on the QR scan screen, not a card"
+      }
+    ]
+  }
+}

@@ -126,13 +126,12 @@ export function seedOrders(rooms: Room[], now: number): Pick<SmartState, "orders
     });
   if (c) {
     orders.push({
-      id: "GO-1001", roomId: c.id, roomNumber: c.number, category: "dining", dept: "housekeeping",
-      lines: [{ itemId: "machboos", qty: 1 }, { itemId: "juice", qty: 2 }], status: "delivered",
-      sentAt: now - 95 * min, onWayAt: now - 88 * min, deliveredAt: now - 70 * min, staffId: c.attendantId, charge: 135,
+      id: "GO-1001", roomId: c.id, roomNumber: c.number, category: "housekeeping", dept: "housekeeping",
+      lines: [{ itemId: "bathrobe", qty: 1 }], status: "delivered",
+      sentAt: now - 95 * min, onWayAt: now - 88 * min, deliveredAt: now - 70 * min, staffId: c.attendantId, charge: 120,
     });
     folio[c.id] = [
-      { orderId: "GO-1001", label: "Chicken machboos", qty: 1, amount: 85, at: now - 70 * min },
-      { orderId: "GO-1001", label: "Fresh orange juice", qty: 2, amount: 50, at: now - 70 * min },
+      { orderId: "GO-1001", label: "Bathrobe", qty: 1, amount: 120, at: now - 70 * min },
     ];
   }
   return { orders, folio };
