@@ -3,7 +3,7 @@ import { useHotel } from "@/lib/hotel-store";
 import { useHkT } from "@/lib/housekeeper-i18n";
 import { PinLogin } from "@/components/mobile/PinLogin";
 import { Progress } from "@/components/ui/progress";
-import { Band3D } from "@/components/housekeeper/Band3D";
+import { BandVideo } from "@/components/housekeeper/BandVideo";
 import { cn } from "@/lib/utils";
 
 /** Housekeeper-specific wrapper around the shared PinLogin: supplies the
@@ -87,7 +87,7 @@ function BandPairing({ staffId, onDone }: { staffId: string; onDone: () => void 
       </p>
 
       <div className="flex min-h-0 flex-1 items-center justify-center py-4">
-        <Band3D progress={progress} done={phase === "paired"} />
+        <BandVideo pairing={phase === "pairing"} done={phase === "paired"} />
       </div>
 
       <div className="w-full max-w-[16rem]" aria-live="polite">
