@@ -27,18 +27,20 @@ function MyRooms() {
   const now = useNow(15_000);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  const tapRoomId = Object.values(smart.taps).find((x) => x.staffId === currentStaffId)?.roomId;
+  // Urgent rooms first, then the shortest walk from the room she is in.
   const mine = useMemo(
     () =>
       aiSort(
         rooms.filter((r) => r.attendantId === currentStaffId),
         now,
+        rooms.find((r) => r.id === tapRoomId) ?? null,
       ),
-    [rooms, currentStaffId, now],
+    [rooms, currentStaffId, now, tapRoomId],
   );
   const queue = mine.filter((r) => r.status === "dirty" || r.status === "in_progress");
   const done = mine.filter((r) => r.status === "clean" || r.status === "inspected");
 
-  const tapRoomId = Object.values(smart.taps).find((x) => x.staffId === currentStaffId)?.roomId;
   const here =
     mine.find((r) => r.id === tapRoomId) ?? mine.find((r) => r.status === "in_progress") ?? null;
   const next =

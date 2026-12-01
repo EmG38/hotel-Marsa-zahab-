@@ -5,6 +5,8 @@
  * DND drop to the bottom (locked, don't knock). Finished rooms sort last.
  */
 import type { Room } from "./hotel-types";
+import type { Pt } from "./resort-layout";
+import { ENTRANCE, roomPoint, walkDistance } from "./resort-walk";
 
 export type PriorityReason =
   | "in_progress"
@@ -32,7 +34,10 @@ export function isLocked(room: Room) {
   return room.status === "dirty" && (isGuestInside(room) || room.flags.includes("dnd"));
 }
 
-export function aiPriority(room: Room, now = Date.now()): { score: number; reason: PriorityReason } {
+export function aiPriority(
+  room: Room,
+  now = Date.now(),
+): { score: number; reason: PriorityReason } {
   if (room.status === "clean" || room.status === "inspected") return { score: 0, reason: "done" };
   // Guest QR requests jump to the very top of the queue.
   if (room.guestAsk && !room.flags.includes("dnd")) return { score: 1100, reason: "guest_ask" };
@@ -47,8 +52,47 @@ export function aiPriority(room: Room, now = Date.now()): { score: number; reaso
   return { score: 400 + size, reason: "stayover" };
 }
 
-export function aiSort(rooms: Room[], now = Date.now()): Room[] {
-  return [...rooms].sort(
-    (a, b) => aiPriority(b, now).score - aiPriority(a, now).score || Number(a.number) - Number(b.number),
+/** Rooms at or above this score are urgent and go first, strictly by priority
+ * (guest asks, the room in progress, arrivals waiting, guests who just left). */
+const URGENT = 700;
+
+/**
+ * The housekeeper's order for the shift. Urgent rooms come first by priority.
+ * Everything else is then walked in the shortest order: from where she is, the
+ * closest room next along the real walkways, so she finishes a wing before
+ * crossing the resort. Locked rooms (guest inside, DND) wait at the end, done
+ * rooms last.
+ */
+export function aiSort(rooms: Room[], now = Date.now(), start?: Room | null): Room[] {
+  const byScore = [...rooms].sort(
+    (a, b) =>
+      aiPriority(b, now).score - aiPriority(a, now).score || Number(a.number) - Number(b.number),
   );
+  const score = (r: Room) => aiPriority(r, now).score;
+  const urgent = byScore.filter((r) => score(r) >= URGENT);
+  const normal = byScore.filter((r) => score(r) < URGENT && score(r) > 120);
+  const locked = byScore.filter((r) => score(r) > 0 && score(r) <= 120);
+  const done = byScore.filter((r) => score(r) === 0);
+
+  let at: Pt = urgent.length ? roomPoint(urgent.at(-1)!) : start ? roomPoint(start) : ENTRANCE;
+  const walk = (band: Room[]) => {
+    const left = [...band];
+    const out: Room[] = [];
+    while (left.length) {
+      let bi = 0;
+      let bd = Infinity;
+      left.forEach((r, i) => {
+        const d = walkDistance(at, roomPoint(r));
+        if (d < bd - 0.5) {
+          bd = d;
+          bi = i;
+        }
+      });
+      const [r] = left.splice(bi, 1);
+      out.push(r!);
+      at = roomPoint(r!);
+    }
+    return out;
+  };
+  return [...urgent, ...walk(normal), ...walk(locked), ...done];
 }
