@@ -2,6 +2,15 @@
 
 ## 2026-12-01
 
+### Guest: in-room QR page, connected to the housekeeper, reception and manager
+- New **Guest** persona in the left menu. It opens the phone camera scanning the QR card in the room, then the room's page in Safari (`/guest`, `/guest/$roomId`).
+- Room page: hotel name, room number, wing and the guest's name, four category cards (Housekeeping, In-room dining, Something not working, Front desk), each item with − / + (or Add for a yes/no item) and a price tag: Included, QAR price, or "N free · then QAR x" (water 4 free, slippers 2 free). The review screen shows what is included, what is charged and the total before the guest confirms ("Added to your room bill when it's delivered"). After sending, the guest tracks it: Sent → On the way → Delivered, with times. Emergency button sends security and the duty manager.
+- Routing, kept simple (owner): housekeeping items, food and repairs all go to the room's housekeeper. She picks the food up from the kitchen and calls maintenance herself, so there is no kitchen or maintenance screen. Front-desk asks go to Reception, emergencies to the manager.
+- Housekeeper Home: new **Guest requests** card for her rooms, item and quantity only, no money, the guest's note, "Pick up from the kitchen" / "Call maintenance" hints, and one button: On my way → Delivered. Late requests turn red. New requests pop up while the app is open.
+- Paid items post to the room bill automatically when delivered (first-N-free counted across the stay). Reception's Availability board shows **Front desk requests** (Done) and **Extras on room bills**, charged at check-out.
+- Manager's Property Board shows guest emergencies (Send security → Resolved) and every request past its time (housekeeping 15 min, dining 35, repairs 30, front desk 10) with who has it.
+- Data: `src/lib/guest-services.ts` (catalogue, prices, times), `orders` + `folio` added to the shared smart state (`md-smart-state`), store actions `placeOrder` / `advanceOrder`, events `guest.on_the_way`, `guest.delivered`, `folio.posted`. Item pictures load from `src/assets/guest/<item id>.webp` when present (`src/lib/guest-images.ts`), icons until then.
+
 ### Housekeeper: shorter walking order
 - The AI order now saves walking. Urgent rooms still come first by priority (guest asked, the room in progress, arrival waiting, guest just left). After that, the rest go in the shortest walking order along the real walkways, starting from the room she is in, so she finishes the rooms around her before crossing the resort. Rooms with the guest inside or DND wait at the end. The same order is used by the list, the map, the wing screen and the "Up next" card on Home.
 - On the map, only the walk to the next room is drawn strong. The rest of the route is a light dashed line so it no longer crowds the screen.

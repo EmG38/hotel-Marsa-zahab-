@@ -36,6 +36,7 @@ const personas: Persona[] = [
     ],
   },
   { key: "housekeeper", role: "housekeeper", label: "Housekeeper", blurb: "Mobile · room tasks", icon: "cleaning_services", to: "/housekeeper" },
+  { key: "guest", label: "Guest", blurb: "Mobile · scans the room QR", icon: "qr_code_scanner", to: "/guest" },
 ];
 
 function personaActive(p: Persona, pathname: string) {

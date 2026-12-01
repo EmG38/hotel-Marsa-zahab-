@@ -11,6 +11,7 @@ import { useNow } from "@/lib/hotel-store";
 import type { HkDictKey } from "@/lib/housekeeper-i18n";
 import { HousekeeperNav } from "@/components/housekeeper/HousekeeperNav";
 import { RoomRow } from "@/components/housekeeper/RoomRow";
+import { GuestOrders } from "@/components/housekeeper/GuestOrders";
 import { LoginFlow } from "@/components/housekeeper/LoginFlow";
 import { sortByPriority } from "@/lib/housekeeper-room";
 import { useOnline } from "@/lib/use-online";
@@ -160,6 +161,8 @@ function HousekeeperHome() {
           </div>
 
           <UpNext />
+
+          <GuestOrders />
 
           <button
             onClick={() => navigate({ to: "/housekeeper/summary" })}

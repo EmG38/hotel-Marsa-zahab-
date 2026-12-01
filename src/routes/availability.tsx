@@ -7,6 +7,7 @@ import { Card, Chip, EmptyState, Select, StatTile } from "@/components/ui-kit";
 import { PageHero } from "@/components/PageHero";
 import { StatusLegend } from "@/components/StatusLegend";
 import { Icon } from "@/components/Icon";
+import { ReceptionGuestDesk } from "@/components/GuestServicesDesk";
 import { cn } from "@/lib/utils";
 import { useI18n, useStatusText, useTypeText, useViewText, useWingName } from "@/lib/i18n";
 
@@ -101,6 +102,8 @@ function AvailabilityBoard() {
           </div>
         </div>
       </PageHero>
+
+      <ReceptionGuestDesk />
 
       <Card className="mb-5 p-4">
         <div className="flex flex-wrap items-end gap-3">

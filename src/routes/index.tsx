@@ -9,6 +9,7 @@ import { RoomTile } from "@/components/RoomTile";
 import { StatusLegend } from "@/components/StatusLegend";
 import { AssignPanel } from "@/components/AssignPanel";
 import { Icon } from "@/components/Icon";
+import { ManagerGuestAlerts } from "@/components/GuestServicesDesk";
 import { useI18n, useStatusText, useTypeText, useWingName } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
@@ -115,6 +116,8 @@ function PropertyBoard() {
           ))}
         </div>
       </PageHero>
+
+      <ManagerGuestAlerts />
 
       <Card className="mb-5 p-4">
         <div className="flex flex-wrap items-end gap-3">

@@ -11,6 +11,7 @@
  */
 import type { GuestAskKind, MinibarItem, Room, Staff } from "./hotel-types";
 import { wings } from "./mock-data";
+import type { FolioLine, GuestOrder } from "./guest-services";
 
 export const SMART_STATE_KEY = "md-smart-state";
 export const SMART_EVENTS_KEY = "md-smart-events";
@@ -27,6 +28,9 @@ export type SmartEventType =
   | "minibar.consumed"
   | "minibar.restocked"
   | "guest.request"
+  | "guest.on_the_way"
+  | "guest.delivered"
+  | "folio.posted"
   | "ai.assigned";
 
 export interface SmartEvent {
@@ -72,6 +76,10 @@ export interface SmartState {
   /** Rooms the wristband is currently tapped into, by roomId. */
   taps: Record<string, BandTap>;
   sos: SosAlert | null;
+  /** Requests guests sent from the in-room QR page, newest first. */
+  orders: GuestOrder[];
+  /** Extras on each room's bill, by roomId, posted on delivery. */
+  folio: Record<string, FolioLine[]>;
   events: SmartEvent[];
 }
 
@@ -83,6 +91,8 @@ export const emptySmart: SmartState = {
   band: null,
   taps: {},
   sos: null,
+  orders: [],
+  folio: {},
   events: [],
 };
 
@@ -97,7 +107,42 @@ export function seedSmart(rooms: Room[]): SmartState {
     presence[r.id] = { state: inside ? "in" : "out", since: now - (12 + (i % 50)) * 60_000 };
     if (!inside && r.status === "dirty") minibar[r.id] = consume(i);
   });
-  return { ...emptySmart, presence, minibar };
+  return { ...emptySmart, presence, minibar, ...seedOrders(rooms, now) };
+}
+
+/** A few requests already in the day, one of them late, so every screen has something to show. */
+export function seedOrders(rooms: Room[], now: number): Pick<SmartState, "orders" | "folio"> {
+  const stay = rooms.filter((r) => r.occupancy === "occupied" && r.attendantId);
+  const a = stay[3];
+  const b = stay[8];
+  const c = stay[14];
+  const orders: GuestOrder[] = [];
+  const folio: SmartState["folio"] = {};
+  const min = 60_000;
+  if (a)
+    orders.push({
+      id: "GO-1003", roomId: a.id, roomNumber: a.number, category: "housekeeping", dept: "housekeeping",
+      lines: [{ itemId: "towels", qty: 2 }, { itemId: "water", qty: 2 }], status: "sent",
+      sentAt: now - 22 * min, staffId: a.attendantId, charge: 0,
+    });
+  if (b)
+    orders.push({
+      id: "GO-1002", roomId: b.id, roomNumber: b.number, category: "dining", dept: "housekeeping",
+      lines: [{ itemId: "karak", qty: 2 }], status: "on_the_way",
+      sentAt: now - 12 * min, onWayAt: now - 6 * min, staffId: b.attendantId, charge: 30,
+    });
+  if (c) {
+    orders.push({
+      id: "GO-1001", roomId: c.id, roomNumber: c.number, category: "dining", dept: "housekeeping",
+      lines: [{ itemId: "machboos", qty: 1 }, { itemId: "juice", qty: 2 }], status: "delivered",
+      sentAt: now - 95 * min, onWayAt: now - 88 * min, deliveredAt: now - 70 * min, staffId: c.attendantId, charge: 135,
+    });
+    folio[c.id] = [
+      { orderId: "GO-1001", label: "Chicken machboos", qty: 1, amount: 85, at: now - 70 * min },
+      { orderId: "GO-1001", label: "Fresh orange juice", qty: 2, amount: 50, at: now - 70 * min },
+    ];
+  }
+  return { orders, folio };
 }
 
 const MINIBAR_POOL = ["Water", "Orange juice", "Cola", "Mixed nuts", "Chocolate", "Shampoo", "Body lotion"];

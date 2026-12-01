@@ -375,3 +375,19 @@
   animation: md-shimmer 1.2s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) { .hk-progress-live > div { animation: none; } }
+
+/* ---- Guest QR page: camera scan line and live status pulse ---- */
+@keyframes guest-scan {
+  0% { top: 1.5rem; }
+  50% { top: calc(100% - 1.5rem); }
+  100% { top: 1.5rem; }
+}
+.guest-scanline { animation: guest-scan 1.6s ease-in-out infinite; }
+@keyframes guest-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(233 144 35 / 0.45); }
+  100% { box-shadow: 0 0 0 12px rgb(233 144 35 / 0); }
+}
+.guest-pulse { animation: guest-pulse 1.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .guest-scanline, .guest-pulse { animation: none; }
+}

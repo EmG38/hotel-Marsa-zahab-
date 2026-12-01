@@ -42,11 +42,21 @@ import {
   pickBandId,
   roomPlace,
   saveSmart,
+  seedOrders,
   seedSmart,
   type SmartEvent,
   type SmartState,
 } from "./smart-engine";
 import { currentHkT } from "./housekeeper-i18n";
+import {
+  categoryById,
+  orderText,
+  priceLines,
+  type CategoryId,
+  type GuestOrder,
+  type OrderLine,
+  type OrderStatus,
+} from "./guest-services";
 
 function nowClock() {
   return new Date().toTimeString().slice(0, 5);
@@ -128,6 +138,9 @@ interface HotelState {
   tapIn: (roomId: string, staffId: string) => void;
   raiseSos: (staffId: string) => void;
   markSafe: () => void;
+  /** ── In-room QR guest services ── */
+  placeOrder: (roomId: string, category: CategoryId | "sos", lines: OrderLine[], note?: string) => GuestOrder | null;
+  advanceOrder: (orderId: string, status: OrderStatus) => void;
 }
 
 const HotelContext = createContext<HotelState | null>(null);
@@ -148,7 +161,18 @@ export function HotelProvider({ children }: { children: ReactNode }) {
   // Live layer loads after mount so the server HTML and first paint agree.
   useEffect(() => {
     const saved = loadSmart();
-    setSmart(saved ? { ...saved, taps: {} } : seedSmart(baseRooms));
+    setSmart(
+      saved
+        ? {
+            ...saved,
+            taps: {},
+            // Saved before guest services existed: add the day's first requests.
+            ...(saved.orders.length === 0 && Object.keys(saved.folio).length === 0
+              ? seedOrders(baseRooms, Date.now())
+              : {}),
+          }
+        : seedSmart(baseRooms),
+    );
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -372,6 +396,87 @@ export function HotelProvider({ children }: { children: ReactNode }) {
       };
     });
   }, [staffById]);
+
+  /* ───────────────────────── Guest services (in-room QR) ───────────────────────── */
+
+  const placeOrder = useCallback(
+    (roomId: string, category: CategoryId | "sos", lines: OrderLine[], note?: string) => {
+      const room = roomsRef.current.find((r) => r.id === roomId);
+      if (!room) return null;
+      const dept = category === "sos" ? "security" : categoryById(category).dept;
+      const earlier = smartRef.current.orders.filter((o) => o.roomId === roomId);
+      const charge = priceLines(lines, earlier).reduce((n, l) => n + l.amount, 0);
+      const order: GuestOrder = {
+        id: `GO-${1004 + smartRef.current.orders.length}`,
+        roomId,
+        roomNumber: room.number,
+        category,
+        dept,
+        lines: lines.filter((l) => l.qty > 0),
+        note: note?.trim() || undefined,
+        status: "sent",
+        sentAt: Date.now(),
+        staffId: dept === "housekeeping" ? room.attendantId : null,
+        charge,
+      };
+      const who = staffById(order.staffId);
+      const to = dept === "housekeeping" ? (who?.name ?? "Housekeeping") : dept === "front_office" ? "Reception" : "Security";
+      setSmart((s) => ({
+        ...s,
+        orders: [order, ...s.orders],
+        events: [
+          makeEvent("guest.request", `Guest in Room ${room.number}: ${orderText(order)} (in-room QR) · sent to ${to}`, {
+            room,
+            staff: who,
+          }),
+          ...s.events,
+        ].slice(0, 200),
+      }));
+      return order;
+    },
+    [staffById],
+  );
+
+  const advanceOrder = useCallback(
+    (orderId: string, status: OrderStatus) => {
+      setSmart((s) => {
+        const o = s.orders.find((x) => x.id === orderId);
+        if (!o || o.status === status) return s;
+        const now = Date.now();
+        const next: GuestOrder = {
+          ...o,
+          status,
+          onWayAt: status !== "sent" ? (o.onWayAt ?? now) : o.onWayAt,
+          deliveredAt: status === "delivered" ? now : o.deliveredAt,
+        };
+        const room = roomsRef.current.find((r) => r.id === o.roomId);
+        const who = staffById(o.staffId);
+        const events: SmartEvent[] = [];
+        let folio = s.folio;
+        if (status === "delivered") {
+          events.push(makeEvent("guest.delivered", `Room ${o.roomNumber}: ${orderText(o)} delivered`, { room, staff: who }));
+          if (o.charge > 0) {
+            // Price again against the requests before this one, so "first N free" holds.
+            const earlier = s.orders.filter((x) => x.roomId === o.roomId && x.sentAt < o.sentAt);
+            const lines = priceLines(o.lines, earlier)
+              .filter((l) => l.amount > 0)
+              .map((l) => ({ orderId: o.id, label: l.item.name, qty: l.paidQty, amount: l.amount, at: now }));
+            folio = { ...s.folio, [o.roomId]: [...(s.folio[o.roomId] ?? []), ...lines] };
+            events.push(makeEvent("folio.posted", `QAR ${o.charge} posted to Room ${o.roomNumber}'s bill`, { room }));
+          }
+        } else if (status === "on_the_way") {
+          events.push(makeEvent("guest.on_the_way", `Room ${o.roomNumber}: ${orderText(o)} on the way`, { room, staff: who }));
+        }
+        return {
+          ...s,
+          orders: s.orders.map((x) => (x.id === orderId ? next : x)),
+          folio,
+          events: [...events, ...s.events].slice(0, 200),
+        };
+      });
+    },
+    [staffById],
+  );
 
   /* ───────────────────────── Event engine ─────────────────────────
    * Timed, believable sensor events while a housekeeper is signed in: a guest
@@ -623,6 +728,8 @@ export function HotelProvider({ children }: { children: ReactNode }) {
 
       smart,
       events: smart.events,
+      placeOrder,
+      advanceOrder,
       pairBand,
       tapIn,
       raiseSos,
@@ -648,6 +755,8 @@ export function HotelProvider({ children }: { children: ReactNode }) {
     tapIn,
     raiseSos,
     markSafe,
+    placeOrder,
+    advanceOrder,
   ]);
 
   return <HotelContext.Provider value={value}>{children}</HotelContext.Provider>;

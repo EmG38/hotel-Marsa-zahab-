@@ -132,7 +132,7 @@ function RootShell({ children }: { children: ReactNode }) {
 /** Phone personas render their own toaster inside the device mockup. */
 function ConsoleToaster() {
   const path = useRouterState({ select: (st) => st.location.pathname });
-  if (path.startsWith("/housekeeper")) return null;
+  if (path.startsWith("/housekeeper") || path.startsWith("/guest")) return null;
   return <Toaster position="bottom-right" richColors closeButton expand={false} />;
 }
 
