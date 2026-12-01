@@ -318,6 +318,10 @@ const dict = {
   allDoneQueue: { en: "All your rooms are done", hi: "आपके सभी कमरे पूरे" },
   mine: { en: "Mine", hi: "मेरे" },
   othersRooms: { en: "Other attendants", hi: "अन्य स्टाफ़" },
+  legendNext: { en: "Next", hi: "अगला" },
+  legendToDo: { en: "To do", hi: "बाकी" },
+  legendDone: { en: "Done", hi: "पूरा" },
+  wholeRoute: { en: "Whole route", hi: "पूरा रास्ता" },
 } as const;
 
 export type HkDictKey = keyof typeof dict;
