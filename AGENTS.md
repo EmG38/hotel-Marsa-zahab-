@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- MobileFrame renders a fixed 402 × 874 screen and scales the entire device to its container's available width and height; this preserves mobile layout and proportions in small previews.

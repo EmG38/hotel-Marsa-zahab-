@@ -78,6 +78,27 @@ export function MobileFrame({ children, dark = false }: { children: ReactNode; d
   const [overlay, setOverlay] = useState<ReactNode>(null);
   const overlayApi = useMemo(() => ({ open: setOverlay, close: () => setOverlay(null) }), []);
   const frameRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  // Keep a full-size phone layout; resize the whole device, not its content.
+  const deviceWidth = 422;
+  const deviceHeight = 894;
+  useEffect(() => {
+    const preview = previewRef.current;
+    const container = preview?.parentElement;
+    if (!preview || !container) return;
+    const resize = () => {
+      const styles = getComputedStyle(container);
+      const availableHeight = container.clientHeight
+        - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom) - 16;
+      setScale(Math.max(0.01, Math.min(1, preview.clientWidth / deviceWidth, availableHeight / deviceHeight)));
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(preview);
+    observer.observe(container);
+    resize();
+    return () => observer.disconnect();
+  }, []);
   // The console window is often shorter than the phone mockup, so a sheet
   // anchored to the bottom of the screen can land below the fold. Pull the
   // device up when a sheet opens so its actions are on screen, not off it.
@@ -85,11 +106,11 @@ export function MobileFrame({ children, dark = false }: { children: ReactNode; d
     if (overlay) frameRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [overlay]);
   return (
-    <div className="flex justify-center py-2">
+    <div ref={previewRef} className="flex w-full justify-center py-2">
+      <div className="relative shrink-0" style={{ width: deviceWidth * scale, height: deviceHeight * scale }}>
       <div
         ref={frameRef}
-        // Always fits the window's height: screen 402:874 plus the 10px bezel, minus the page and frame padding.
-        style={{ width: "min(410px, 100%, calc((100dvh - var(--frame-chrome, 4.5rem) - 20px) * 402 / 874 + 20px))" }}
+        style={{ width: deviceWidth, height: deviceHeight, transform: `scale(${scale})`, transformOrigin: "top left" }}
         className="mobile-frame relative rounded-[54px] bg-gradient-to-b from-[#2a2b2e] to-[#17181a] p-[10px] shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_30px_60px_-12px_rgba(0,0,0,0.5),0_18px_36px_-18px_rgba(0,0,0,0.6)]"
       >
         {/* Side button nubs */}
@@ -100,8 +121,7 @@ export function MobileFrame({ children, dark = false }: { children: ReactNode; d
         <div
           className={cn(
             "hk-frame relative flex aspect-[402/874] w-full flex-col overflow-hidden rounded-[44px] bg-surface",
-            // The bezel above is capped by the space the console has left, so
-            // the phone never slides under the sidebar on narrow windows.
+            // Its 402 × 874 screen stays identical at every preview size.
           )}
         >
           {/* Notch */}
@@ -147,6 +167,7 @@ export function MobileFrame({ children, dark = false }: { children: ReactNode; d
             />
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
