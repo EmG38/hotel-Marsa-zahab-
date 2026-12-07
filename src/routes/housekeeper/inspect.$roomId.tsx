@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useHkBack } from "@/components/housekeeper/HousekeeperNav";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useHotel } from "@/lib/hotel-store";
@@ -48,6 +49,7 @@ function groupByShot(room: Room, findings: AiFinding[] | undefined): ShotResult[
 function AiInspection() {
   const { roomId } = Route.useParams();
   const { roomById, currentStaffId, completeAiInspection } = useHotel();
+  const back = useHkBack();
   const navigate = useNavigate();
   const t = useHkT();
   const room = roomById(roomId);
@@ -174,8 +176,8 @@ function AiInspection() {
           <button
             onClick={() =>
               phase === "result"
-                ? navigate({ to: "/housekeeper" })
-                : navigate({ to: "/housekeeper/room/$roomId", params: { roomId: room.id } })
+                ? navigate({ to: "/housekeeper", replace: true })
+                : back()
             }
             aria-label={t.t("cancel")}
             className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15"
@@ -535,7 +537,8 @@ function AiInspection() {
             <button
               onClick={() => {
                 toast.success(`Room ${room.number} · ${t.t("aiReadyToast")}`);
-                navigate({ to: "/housekeeper" });
+                // Done: back to the Rooms list to pick the next room.
+                navigate({ to: "/housekeeper", replace: true });
               }}
               className="mt-5 w-full rounded-full bg-primary py-3.5 text-label font-semibold text-on-primary shadow-soft active:scale-[0.98]"
             >

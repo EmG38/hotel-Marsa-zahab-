@@ -18,14 +18,13 @@ import { Route as ReservationsRouteImport } from './routes/reservations'
 import { Route as GuestIndexRouteImport } from './routes/guest/index'
 import { Route as GuestRoomIdRouteImport } from './routes/guest/$roomId'
 import { Route as HousekeeperIndexRouteImport } from './routes/housekeeper/index'
-import { Route as HousekeeperAttentionRouteImport } from './routes/housekeeper/attention'
+import { Route as HousekeeperMeRouteImport } from './routes/housekeeper/me'
+import { Route as HousekeeperRequestsRouteImport } from './routes/housekeeper/requests'
 import { Route as HousekeeperRoomsRouteImport } from './routes/housekeeper/rooms'
-import { Route as HousekeeperScanRouteImport } from './routes/housekeeper/scan'
 import { Route as HousekeeperSummaryRouteImport } from './routes/housekeeper/summary'
 import { Route as HousekeeperInspectRoomIdRouteImport } from './routes/housekeeper/inspect.$roomId'
 import { Route as HousekeeperReportIssueRoomIdRouteImport } from './routes/housekeeper/report-issue.$roomId'
 import { Route as HousekeeperRoomRoomIdRouteImport } from './routes/housekeeper/room.$roomId'
-import { Route as HousekeeperWingWingRouteImport } from './routes/housekeeper/wing.$wing'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -72,19 +71,19 @@ const HousekeeperIndexRoute = HousekeeperIndexRouteImport.update({
   path: '/housekeeper/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HousekeeperAttentionRoute = HousekeeperAttentionRouteImport.update({
-  id: '/housekeeper/attention',
-  path: '/housekeeper/attention',
+const HousekeeperMeRoute = HousekeeperMeRouteImport.update({
+  id: '/housekeeper/me',
+  path: '/housekeeper/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HousekeeperRequestsRoute = HousekeeperRequestsRouteImport.update({
+  id: '/housekeeper/requests',
+  path: '/housekeeper/requests',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HousekeeperRoomsRoute = HousekeeperRoomsRouteImport.update({
   id: '/housekeeper/rooms',
   path: '/housekeeper/rooms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HousekeeperScanRoute = HousekeeperScanRouteImport.update({
-  id: '/housekeeper/scan',
-  path: '/housekeeper/scan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HousekeeperSummaryRoute = HousekeeperSummaryRouteImport.update({
@@ -109,11 +108,6 @@ const HousekeeperRoomRoomIdRoute = HousekeeperRoomRoomIdRouteImport.update({
   path: '/housekeeper/room/$roomId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HousekeeperWingWingRoute = HousekeeperWingWingRouteImport.update({
-  id: '/housekeeper/wing/$wing',
-  path: '/housekeeper/wing/$wing',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -123,16 +117,15 @@ export interface FileRoutesByFullPath {
   '/performance': typeof PerformanceRoute
   '/reservations': typeof ReservationsRoute
   '/guest/$roomId': typeof GuestRoomIdRoute
-  '/housekeeper/attention': typeof HousekeeperAttentionRoute
+  '/housekeeper/me': typeof HousekeeperMeRoute
+  '/housekeeper/requests': typeof HousekeeperRequestsRoute
   '/housekeeper/rooms': typeof HousekeeperRoomsRoute
-  '/housekeeper/scan': typeof HousekeeperScanRoute
   '/housekeeper/summary': typeof HousekeeperSummaryRoute
   '/guest/': typeof GuestIndexRoute
   '/housekeeper/': typeof HousekeeperIndexRoute
   '/housekeeper/inspect/$roomId': typeof HousekeeperInspectRoomIdRoute
   '/housekeeper/report-issue/$roomId': typeof HousekeeperReportIssueRoomIdRoute
   '/housekeeper/room/$roomId': typeof HousekeeperRoomRoomIdRoute
-  '/housekeeper/wing/$wing': typeof HousekeeperWingWingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -142,16 +135,15 @@ export interface FileRoutesByTo {
   '/performance': typeof PerformanceRoute
   '/reservations': typeof ReservationsRoute
   '/guest/$roomId': typeof GuestRoomIdRoute
-  '/housekeeper/attention': typeof HousekeeperAttentionRoute
+  '/housekeeper/me': typeof HousekeeperMeRoute
+  '/housekeeper/requests': typeof HousekeeperRequestsRoute
   '/housekeeper/rooms': typeof HousekeeperRoomsRoute
-  '/housekeeper/scan': typeof HousekeeperScanRoute
   '/housekeeper/summary': typeof HousekeeperSummaryRoute
   '/guest': typeof GuestIndexRoute
   '/housekeeper': typeof HousekeeperIndexRoute
   '/housekeeper/inspect/$roomId': typeof HousekeeperInspectRoomIdRoute
   '/housekeeper/report-issue/$roomId': typeof HousekeeperReportIssueRoomIdRoute
   '/housekeeper/room/$roomId': typeof HousekeeperRoomRoomIdRoute
-  '/housekeeper/wing/$wing': typeof HousekeeperWingWingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -162,16 +154,15 @@ export interface FileRoutesById {
   '/performance': typeof PerformanceRoute
   '/reservations': typeof ReservationsRoute
   '/guest/$roomId': typeof GuestRoomIdRoute
-  '/housekeeper/attention': typeof HousekeeperAttentionRoute
+  '/housekeeper/me': typeof HousekeeperMeRoute
+  '/housekeeper/requests': typeof HousekeeperRequestsRoute
   '/housekeeper/rooms': typeof HousekeeperRoomsRoute
-  '/housekeeper/scan': typeof HousekeeperScanRoute
   '/housekeeper/summary': typeof HousekeeperSummaryRoute
   '/guest/': typeof GuestIndexRoute
   '/housekeeper/': typeof HousekeeperIndexRoute
   '/housekeeper/inspect/$roomId': typeof HousekeeperInspectRoomIdRoute
   '/housekeeper/report-issue/$roomId': typeof HousekeeperReportIssueRoomIdRoute
   '/housekeeper/room/$roomId': typeof HousekeeperRoomRoomIdRoute
-  '/housekeeper/wing/$wing': typeof HousekeeperWingWingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -183,16 +174,15 @@ export interface FileRouteTypes {
     | '/performance'
     | '/reservations'
     | '/guest/$roomId'
-    | '/housekeeper/attention'
+    | '/housekeeper/me'
+    | '/housekeeper/requests'
     | '/housekeeper/rooms'
-    | '/housekeeper/scan'
     | '/housekeeper/summary'
     | '/guest/'
     | '/housekeeper/'
     | '/housekeeper/inspect/$roomId'
     | '/housekeeper/report-issue/$roomId'
     | '/housekeeper/room/$roomId'
-    | '/housekeeper/wing/$wing'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -202,16 +192,15 @@ export interface FileRouteTypes {
     | '/performance'
     | '/reservations'
     | '/guest/$roomId'
-    | '/housekeeper/attention'
+    | '/housekeeper/me'
+    | '/housekeeper/requests'
     | '/housekeeper/rooms'
-    | '/housekeeper/scan'
     | '/housekeeper/summary'
     | '/guest'
     | '/housekeeper'
     | '/housekeeper/inspect/$roomId'
     | '/housekeeper/report-issue/$roomId'
     | '/housekeeper/room/$roomId'
-    | '/housekeeper/wing/$wing'
   id:
     | '__root__'
     | '/'
@@ -221,16 +210,15 @@ export interface FileRouteTypes {
     | '/performance'
     | '/reservations'
     | '/guest/$roomId'
-    | '/housekeeper/attention'
+    | '/housekeeper/me'
+    | '/housekeeper/requests'
     | '/housekeeper/rooms'
-    | '/housekeeper/scan'
     | '/housekeeper/summary'
     | '/guest/'
     | '/housekeeper/'
     | '/housekeeper/inspect/$roomId'
     | '/housekeeper/report-issue/$roomId'
     | '/housekeeper/room/$roomId'
-    | '/housekeeper/wing/$wing'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -241,16 +229,15 @@ export interface RootRouteChildren {
   PerformanceRoute: typeof PerformanceRoute
   ReservationsRoute: typeof ReservationsRoute
   GuestRoomIdRoute: typeof GuestRoomIdRoute
-  HousekeeperAttentionRoute: typeof HousekeeperAttentionRoute
+  HousekeeperMeRoute: typeof HousekeeperMeRoute
+  HousekeeperRequestsRoute: typeof HousekeeperRequestsRoute
   HousekeeperRoomsRoute: typeof HousekeeperRoomsRoute
-  HousekeeperScanRoute: typeof HousekeeperScanRoute
   HousekeeperSummaryRoute: typeof HousekeeperSummaryRoute
   GuestIndexRoute: typeof GuestIndexRoute
   HousekeeperIndexRoute: typeof HousekeeperIndexRoute
   HousekeeperInspectRoomIdRoute: typeof HousekeeperInspectRoomIdRoute
   HousekeeperReportIssueRoomIdRoute: typeof HousekeeperReportIssueRoomIdRoute
   HousekeeperRoomRoomIdRoute: typeof HousekeeperRoomRoomIdRoute
-  HousekeeperWingWingRoute: typeof HousekeeperWingWingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -318,11 +305,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HousekeeperIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/housekeeper/attention': {
-      id: '/housekeeper/attention'
-      path: '/housekeeper/attention'
-      fullPath: '/housekeeper/attention'
-      preLoaderRoute: typeof HousekeeperAttentionRouteImport
+    '/housekeeper/me': {
+      id: '/housekeeper/me'
+      path: '/housekeeper/me'
+      fullPath: '/housekeeper/me'
+      preLoaderRoute: typeof HousekeeperMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/housekeeper/requests': {
+      id: '/housekeeper/requests'
+      path: '/housekeeper/requests'
+      fullPath: '/housekeeper/requests'
+      preLoaderRoute: typeof HousekeeperRequestsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/housekeeper/rooms': {
@@ -330,13 +324,6 @@ declare module '@tanstack/react-router' {
       path: '/housekeeper/rooms'
       fullPath: '/housekeeper/rooms'
       preLoaderRoute: typeof HousekeeperRoomsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/housekeeper/scan': {
-      id: '/housekeeper/scan'
-      path: '/housekeeper/scan'
-      fullPath: '/housekeeper/scan'
-      preLoaderRoute: typeof HousekeeperScanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/housekeeper/summary': {
@@ -367,13 +354,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HousekeeperRoomRoomIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/housekeeper/wing/$wing': {
-      id: '/housekeeper/wing/$wing'
-      path: '/housekeeper/wing/$wing'
-      fullPath: '/housekeeper/wing/$wing'
-      preLoaderRoute: typeof HousekeeperWingWingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -385,16 +365,15 @@ const rootRouteChildren: RootRouteChildren = {
   PerformanceRoute: PerformanceRoute,
   ReservationsRoute: ReservationsRoute,
   GuestRoomIdRoute: GuestRoomIdRoute,
-  HousekeeperAttentionRoute: HousekeeperAttentionRoute,
+  HousekeeperMeRoute: HousekeeperMeRoute,
+  HousekeeperRequestsRoute: HousekeeperRequestsRoute,
   HousekeeperRoomsRoute: HousekeeperRoomsRoute,
-  HousekeeperScanRoute: HousekeeperScanRoute,
   HousekeeperSummaryRoute: HousekeeperSummaryRoute,
   GuestIndexRoute: GuestIndexRoute,
   HousekeeperIndexRoute: HousekeeperIndexRoute,
   HousekeeperInspectRoomIdRoute: HousekeeperInspectRoomIdRoute,
   HousekeeperReportIssueRoomIdRoute: HousekeeperReportIssueRoomIdRoute,
   HousekeeperRoomRoomIdRoute: HousekeeperRoomRoomIdRoute,
-  HousekeeperWingWingRoute: HousekeeperWingWingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

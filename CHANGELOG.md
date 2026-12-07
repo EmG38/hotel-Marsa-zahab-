@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-07
+
+### Housekeeper app: new navigation (Rooms / Requests / Me)
+- The bottom bar is now three tabs. **Rooms** is the home screen: the housekeeper picks any of her assigned rooms, so the list comes first, with a room-number search, status filters with counts (To do, Cleaning, Awaiting check, Ready, All), a "Suggested next" card marked as only a suggestion, rooms grouped by wing, and a List / Map switch. **Requests** lists open guest requests, late first, with a badge on the tab (red when one is late). **Me** has SOS first, then her shift numbers, language, change PIN and sign off.
+- A "current room" strip above the tabs replaces the centre Up next button: it shows the room she is cleaning ("Resume"), or the suggested next room outside the Rooms tab.
+- Back now returns to the screen she came from, with the same filter, search and scroll. It no longer always goes Home. Screens open at the top instead of inheriting the last screen's scroll.
+- Removed the Wing page and Needs Attention (now filters on Rooms), the unused Scan screen, the bell icon and the avatar account sheet. Old `/housekeeper/rooms` and `/housekeeper/summary` links redirect.
+- Study and sources: "Nuzul Mobile App - Navigation Study.md" in the project folder. Eman, 2026-12-07.
+
 ## 2026-12-01
 
 ### No food in the housekeeper's guest requests

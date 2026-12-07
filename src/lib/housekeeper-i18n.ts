@@ -348,6 +348,27 @@ const dict = {
   legendToDo: { en: "To do", hi: "बाकी" },
   legendDone: { en: "Done", hi: "पूरा" },
   wholeRoute: { en: "Whole route", hi: "पूरा रास्ता" },
+  // Navigation (2026-12-07): Rooms / Requests / Me tabs.
+  tabRooms: { en: "Rooms", hi: "कमरे" },
+  tabRequests: { en: "Requests", hi: "माँगें" },
+  tabMe: { en: "Me", hi: "मैं" },
+  findRoom: { en: "Find room number", hi: "कमरा नंबर खोजें" },
+  clearSearch: { en: "Clear search", hi: "खोज हटाएँ" },
+  filterToDo: { en: "To do", hi: "बाकी" },
+  filterCleaning: { en: "Cleaning", hi: "सफ़ाई जारी" },
+  filterWaiting: { en: "Awaiting check", hi: "जाँच बाकी" },
+  filterReady: { en: "Ready", hi: "तैयार" },
+  filterAll: { en: "All", hi: "सभी" },
+  suggestedNext: { en: "Suggested next", hi: "सुझाया अगला" },
+  youPickOrder: { en: "Pick any room. This is only a suggestion.", hi: "कोई भी कमरा चुनें। यह सिर्फ़ सुझाव है।" },
+  cleaningNow: { en: "Cleaning now", hi: "अभी सफ़ाई" },
+  resume: { en: "Resume", hi: "जारी रखें" },
+  noRequests: { en: "No guest requests right now", hi: "अभी मेहमान की कोई माँग नहीं" },
+  noRequestsHint: { en: "New requests from your rooms appear here.", hi: "आपके कमरों की नई माँगें यहाँ दिखेंगी।" },
+  noRoomsMatch: { en: "No rooms match", hi: "कोई कमरा नहीं मिला" },
+  language: { en: "Language", hi: "भाषा" },
+  account: { en: "Account", hi: "खाता" },
+  back: { en: "Back", hi: "वापस" },
 } as const;
 
 export type HkDictKey = keyof typeof dict;

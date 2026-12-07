@@ -3,7 +3,6 @@ import { toast } from "sonner";
 import { useHotel, useNow } from "@/lib/hotel-store";
 import { useHkT, mmss } from "@/lib/housekeeper-i18n";
 import { usePhoneOverlay } from "@/components/MobileFrame";
-import { Avatar } from "@/components/ui-kit";
 import { Icon } from "@/components/Icon";
 import { roomPlace } from "@/lib/smart-engine";
 import { PinPad } from "@/components/mobile/PinLogin";
@@ -11,18 +10,14 @@ import { START_PIN, checkPin, setOwnPin } from "@/lib/staff-pins";
 
 const HOLD_MS = 3000;
 
-/** Opened from the avatar on Home: the paired wristband, the hidden
- * hold-to-trigger SOS, and sign off (which returns the band to the dock). */
-export function AccountSheet() {
-  const { currentStaffId, staffById, smart, setCurrentStaffId, raiseSos } = useHotel();
-  const overlay = usePhoneOverlay();
+/** Hold-to-send SOS (3 s ring). Sits at the top of the Me tab, one tap from
+ * any tab. Once raised, the Me tab shows SosConfirm. */
+export function SosHoldCard() {
+  const { currentStaffId, raiseSos } = useHotel();
   const t = useHkT();
-  const me = staffById(currentStaffId);
   const [progress, setProgress] = useState(0);
   const start = useRef<number | null>(null);
   const raf = useRef<number | null>(null);
-
-  const sosActive = smart.sos?.status === "active" && smart.sos.staffId === currentStaffId;
 
   useEffect(() => () => {
     if (raf.current) cancelAnimationFrame(raf.current);
@@ -51,98 +46,51 @@ export function AccountSheet() {
     }
   }
 
-  if (!me) return null;
-  if (sosActive) return <SosConfirm />;
-
-  const band = smart.band?.staffId === me.id ? smart.band : null;
   const R = 46;
   const C = 2 * Math.PI * R;
-
   return (
-    <div className="flex h-full flex-col justify-end bg-black/40" onClick={overlay.close}>
-      <div
-        className="rounded-t-[32px] bg-surface p-5 pb-9 shadow-soft"
-        onClick={(e) => e.stopPropagation()}
+    <div className="flex items-center gap-4 hk-card border border-error/25 bg-error/5 p-4">
+      <button
+        onPointerDown={down}
+        onPointerUp={up}
+        onPointerLeave={up}
+        onContextMenu={(e) => e.preventDefault()}
+        aria-label={t.t("sosHold")}
+        className="relative grid size-[104px] shrink-0 touch-none select-none place-items-center"
       >
-        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-outline-variant" />
-        <div className="flex items-center gap-3">
-          <Avatar staff={me} size={52} />
-          <div className="min-w-0 flex-1">
-            <p className="text-lg font-semibold text-on-surface">{me.name}</p>
-            <p className="text-label-sm text-on-surface-subtle">{me.shift} shift</p>
-          </div>
-          {band && (
-            <span className="text-label-sm inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 font-semibold text-primary">
-              <Icon name="contactless" size={14} filled />
-              {t.t("band")} {band.bandId}
-            </span>
-          )}
-        </div>
-
-        <p className="text-label-sm mt-6 uppercase text-on-surface-subtle">{t.t("safety")}</p>
-        <div className="mt-2 flex items-center gap-4 hk-card border border-error/25 bg-error/5 p-4">
-          <button
-            onPointerDown={down}
-            onPointerUp={up}
-            onPointerLeave={up}
-            onContextMenu={(e) => e.preventDefault()}
-            aria-label={t.t("sosHold")}
-            className="relative grid size-[104px] shrink-0 touch-none select-none place-items-center"
-          >
-            <svg viewBox="0 0 104 104" className="absolute inset-0 -rotate-90">
-              <circle cx="52" cy="52" r={R} fill="none" stroke="currentColor" strokeWidth="6" className="text-error/15" />
-              <circle
-                cx="52"
-                cy="52"
-                r={R}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="6"
-                strokeLinecap="round"
-                strokeDasharray={C}
-                strokeDashoffset={C * (1 - progress)}
-                className="text-error"
-              />
-            </svg>
-            <span
-              className="grid size-[78px] place-items-center rounded-full bg-error text-lg font-bold tracking-wide text-on-primary shadow-soft transition-transform"
-              style={{ transform: `scale(${1 - progress * 0.08})` }}
-            >
-              SOS
-            </span>
-          </button>
-          <div>
-            <p className="text-label font-semibold text-error">{t.t("sosHold")}</p>
-            <p className="text-label-sm mt-1 text-on-surface-variant">{t.t("sosHint")}</p>
-          </div>
-        </div>
-
-        <button
-          onClick={() => overlay.open(<ChangePinSheet />)}
-          className="mt-4 flex w-full items-center justify-center gap-2 hk-card border border-outline-variant bg-surface-container-lowest py-3 text-label font-semibold text-on-surface active:scale-[0.98]"
+        <svg viewBox="0 0 104 104" className="absolute inset-0 -rotate-90">
+          <circle cx="52" cy="52" r={R} fill="none" stroke="currentColor" strokeWidth="6" className="text-error/15" />
+          <circle
+            cx="52"
+            cy="52"
+            r={R}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={C}
+            strokeDashoffset={C * (1 - progress)}
+            className="text-error"
+          />
+        </svg>
+        <span
+          className="grid size-[78px] place-items-center rounded-full bg-error text-lg font-bold tracking-wide text-on-primary shadow-soft transition-transform"
+          style={{ transform: `scale(${1 - progress * 0.08})` }}
         >
-          <Icon name="password" size={18} />
-          {t.t("changePin")}
-        </button>
-
-        <button
-          onClick={() => {
-            overlay.close();
-            setCurrentStaffId(null);
-          }}
-          className="mt-2.5 flex w-full items-center justify-center gap-2 hk-card border border-outline-variant bg-surface-container-lowest py-3 text-label font-semibold text-on-surface active:scale-[0.98]"
-        >
-          <Icon name="logout" size={18} />
-          {band ? t.t("signOffReturnBand") : t.t("switchUser")}
-        </button>
+          SOS
+        </span>
+      </button>
+      <div>
+        <p className="text-label font-semibold text-error">{t.t("sosHold")}</p>
+        <p className="text-label-sm mt-1 text-on-surface-variant">{t.t("sosHint")}</p>
       </div>
     </div>
   );
 }
 
-function SosConfirm() {
+/** Full-screen "help is coming" state. `onSafe` runs after markSafe. */
+export function SosConfirm({ onSafe }: { onSafe?: () => void }) {
   const { smart, roomById, markSafe } = useHotel();
-  const overlay = usePhoneOverlay();
   const t = useHkT();
   const now = useNow();
   const sos = smart.sos!;
@@ -186,7 +134,7 @@ function SosConfirm() {
         <button
           onClick={() => {
             markSafe();
-            overlay.close();
+            onSafe?.();
           }}
           className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/50 py-3.5 text-label font-semibold text-white active:scale-[0.98]"
         >
@@ -198,7 +146,7 @@ function SosConfirm() {
 }
 
 /** Current PIN → new PIN → same again. Saved on this device (demo). */
-function ChangePinSheet() {
+export function ChangePinSheet() {
   const { currentStaffId } = useHotel();
   const overlay = usePhoneOverlay();
   const t = useHkT();

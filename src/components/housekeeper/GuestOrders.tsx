@@ -2,14 +2,13 @@ import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { useHotel, useNow } from "@/lib/hotel-store";
 import { Icon } from "@/components/Icon";
-import { usePhoneOverlay } from "@/components/MobileFrame";
 import { useHkT } from "@/lib/housekeeper-i18n";
 import { categoryById, itemById, lateBy, type GuestOrder } from "@/lib/guest-services";
 import { itemImage } from "@/lib/guest-images";
 import { cn } from "@/lib/utils";
 
 /** Open guest requests (from the in-room QR page) for this housekeeper's rooms, oldest first. */
-function useMyOrders() {
+export function useMyOrders() {
   const { smart, currentStaffId } = useHotel();
   return useMemo(
     () =>
@@ -38,17 +37,11 @@ function ItemPic({ id, size }: { id: string; size: number }) {
   );
 }
 
-/**
- * Home: one quiet, collapsed row. Item pictures side by side; tap opens the
- * requests in a bottom sheet. Item and how many only, never money.
- */
-export function GuestOrders() {
+/** A toast when a new guest request lands while the app is open. Mounted by
+ * the tab bar, so it works on every tab, not only on one screen. */
+export function useGuestOrderToasts() {
   const t = useHkT();
-  const overlay = usePhoneOverlay();
   const mine = useMyOrders();
-  const now = useNow(30_000);
-
-  // A toast when a new request lands while the app is open.
   const seen = useRef<Set<string> | null>(null);
   useEffect(() => {
     if (!seen.current) {
@@ -64,70 +57,16 @@ export function GuestOrders() {
         });
       }
   }, [mine, t]);
-
-  if (!mine.length) return null;
-  const pics = [...new Set(mine.flatMap((o) => o.lines.map((l) => l.itemId)))].slice(0, 3);
-  const late = mine.some((o) => lateBy(o, now) > 0);
-  const rooms = [...new Set(mine.map((o) => o.roomNumber))];
-
-  return (
-    <button
-      onClick={() => overlay.open(<GuestOrdersSheet />)}
-      className={cn(
-        "mx-5 mt-5 flex w-[calc(100%-2.5rem)] items-center gap-3 rounded-[24px] bg-surface-container-lowest p-3 text-left shadow-soft active:scale-[0.98]",
-        late && "ring-1 ring-error/40",
-      )}
-    >
-      <span className="flex -space-x-3">
-        {pics.map((id) => (
-          <ItemPic key={id} id={id} size={44} />
-        ))}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="text-label block font-semibold text-on-surface">
-          {t.t("guestRequests")} · {mine.length}
-        </span>
-        <span className="text-label-sm block truncate text-on-surface-subtle">
-          {t.t("room")} {rooms.join(", ")}
-          {late ? ` · ${t.t("reqLate")}` : ""}
-        </span>
-      </span>
-      <Icon name="expand_less" size={22} className="text-on-surface-variant" />
-    </button>
-  );
 }
 
-/** Bottom sheet with each request. Delivered removes it; the sheet closes when none are left. */
-function GuestOrdersSheet() {
-  const overlay = usePhoneOverlay();
-  const t = useHkT();
-  const { advanceOrder } = useHotel();
+/** Open requests and whether any is late, for the Requests tab badge. */
+export function useRequestBadge() {
   const mine = useMyOrders();
   const now = useNow(30_000);
-
-  useEffect(() => {
-    if (!mine.length) overlay.close();
-  }, [mine.length, overlay]);
-
-  return (
-    <div className="flex h-full flex-col justify-end bg-black/40" onClick={overlay.close}>
-      <div
-        className="max-h-[80%] overflow-y-auto rounded-t-[32px] bg-surface p-5 pb-9 shadow-soft"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-outline-variant" />
-        <p className="text-lg font-semibold text-on-surface">{t.t("guestRequests")}</p>
-        <ul className="mt-3 space-y-3">
-          {mine.map((o) => (
-            <OrderCard key={o.id} order={o} now={now} onAdvance={advanceOrder} />
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
+  return { count: mine.length, late: mine.some((o) => lateBy(o, now) > 0) };
 }
 
-function OrderCard({
+export function OrderCard({
   order: o,
   now,
   onAdvance,

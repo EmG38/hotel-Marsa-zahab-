@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { useHkBack } from "@/components/housekeeper/HousekeeperNav";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useHotel } from "@/lib/hotel-store";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/housekeeper/report-issue/$roomId")({
 function ReportIssue() {
   const { roomId } = Route.useParams();
   const { roomById, reportIssue, currentStaffId } = useHotel();
-  const navigate = useNavigate();
+  const back = useHkBack();
   const t = useHkT();
   const online = useOnline();
   const room = roomById(roomId);
@@ -39,7 +40,8 @@ function ReportIssue() {
       reportedBy: currentStaffId ?? "",
     });
     toast.success(t.t("reportSent"), { description: t.t("reportSentBody") });
-    navigate({ to: "/housekeeper/room/$roomId", params: { roomId: room!.id } });
+    // Back to the room she reported from (no extra history entry).
+    back();
   }
 
   return (
@@ -47,7 +49,7 @@ function ReportIssue() {
       <MobileScreenHeader
         title={t.t("reportIssue")}
         subtitle={`Room ${room.number}`}
-        onBack={() => navigate({ to: "/housekeeper/room/$roomId", params: { roomId: room.id } })}
+        onBack={back}
       />
       {!online && (
         <div className="flex items-center gap-2 bg-warning/15 px-4 py-2.5 text-label text-warning">

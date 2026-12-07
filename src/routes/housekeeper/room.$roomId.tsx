@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useHkBack, useScrollMemory } from "@/components/housekeeper/HousekeeperNav";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useHotel } from "@/lib/hotel-store";
@@ -43,6 +44,8 @@ function RoomDetail() {
     attachChecklistPhoto,
   } = useHotel();
   const navigate = useNavigate();
+  const back = useHkBack();
+  const scrollRef = useScrollMemory(`room:${roomId}`);
   const t = useHkT();
   const online = useOnline();
   const room = roomById(roomId);
@@ -95,15 +98,16 @@ function RoomDetail() {
 
   return (
     <MobileFrame dark>
-      <div className="flex flex-1 flex-col overflow-y-auto">
+      <div ref={scrollRef} className="flex flex-1 flex-col overflow-y-auto">
         <div className="relative flex h-80 shrink-0 flex-col justify-between overflow-hidden p-5 pb-12 pt-14">
           {/* No room photos (owner, 2026-12-01): the wing's colour and the room-type icon. */}
           <RoomArtHero room={room} />
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/20" />
           <div className="relative flex items-start justify-between">
             <button
-              onClick={() => navigate({ to: "/housekeeper" })}
-              className="grid size-10 place-items-center rounded-full bg-white/90 text-on-surface shadow-soft"
+              onClick={back}
+              aria-label={t.t("back")}
+              className="grid size-11 place-items-center rounded-full bg-white/90 text-on-surface shadow-soft"
             >
               <Icon name="chevron_left" size={22} />
             </button>
