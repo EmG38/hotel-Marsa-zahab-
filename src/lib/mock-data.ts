@@ -21,6 +21,13 @@ import roomStandardPhoto from "@/assets/photos/room-standard.jpg";
 import roomDeluxePhoto from "@/assets/photos/room-deluxe.jpg";
 import roomSuitePhoto from "@/assets/photos/room-suite.jpg";
 
+/**
+ * One photo per room type (Eman, 2026-12-07). Free under the Unsplash License
+ * (no attribution required; credited here anyway):
+ * Standard: Tran Vinh, unsplash.com/photos/pe1xVjJJlE4
+ * Deluxe: Shai Pal, unsplash.com/photos/56WKMCORs-0
+ * Suite: The Prototype, unsplash.com/photos/5Vif6uxLRKM
+ */
 export const roomPhotoByType: Record<RoomType, string> = {
   Standard: roomStandardPhoto,
   Deluxe: roomDeluxePhoto,

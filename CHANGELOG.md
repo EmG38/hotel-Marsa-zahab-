@@ -3,7 +3,8 @@
 ## 2026-12-07
 
 ### Housekeeper app: room photo in the room header
-- The room screen's header now shows a photo of the room's type (Standard, Deluxe, Suite) instead of a large plain block of wing colour, and it is shorter (256px, was 320px). A dark fade keeps the room number readable; the wing stays in a white chip with its colour dot. Rooms with no photo fall back to the wing colour. The three photos are stand-ins until the hotel's own photos arrive. Eman, 2026-12-07.
+- The room screen's header now shows a photo of the room's type (Standard, Deluxe, Suite) instead of a large plain block of wing colour, and it is shorter (256px, was 320px). A dark fade keeps the room number readable; the wing stays in a white chip with its colour dot. Rooms with no photo fall back to the wing colour. Eman, 2026-12-07.
+- New photos for the three room types, picked by Eman to fit a bright Red Sea resort: Standard is a light twin room onto a garden, Deluxe opens onto turquoise sea, Suite is a lounge with a tall arched window. They replace the old placeholders (one showed another brand's logo, one a city view). All three are free under the Unsplash License; photographers are credited in `src/lib/mock-data.ts`. Eman, 2026-12-07.
 
 ### Housekeeper app: wing colours moved away from status colours
 - The old wing colours sat on top of the status colours (Lagoon teal looked like Ready, Marina blue like Awaiting check, Dune gold like In progress, Oasis coral like Dirty), so a status dot could vanish on its card. New wing colours: Marina indigo #4458D0, Lagoon purple #A23FB8, Palm leaf green #5E9A2C, Dune olive #9A8A1C, Oasis magenta #C93F8D. Each is at least ΔE 35 from every status colour and ΔE 32 from every other wing. Eman, 2026-12-07.
