@@ -2,6 +2,9 @@
 
 ## 2026-12-07
 
+### Housekeeper app: wing colours moved away from status colours
+- The old wing colours sat on top of the status colours (Lagoon teal looked like Ready, Marina blue like Awaiting check, Dune gold like In progress, Oasis coral like Dirty), so a status dot could vanish on its card. New wing colours: Marina indigo #4458D0, Lagoon purple #A23FB8, Palm leaf green #5E9A2C, Dune olive #9A8A1C, Oasis magenta #C93F8D. Each is at least ΔE 35 from every status colour and ΔE 32 from every other wing. Eman, 2026-12-07.
+
 ### Housekeeper app: one colour per wing, no room icons
 - Room cards keep only the wing-colour band (the room-type icons are gone), and the wing colour is the same everywhere a room or wing appears: room cards, the wing headings on Rooms, the room header, the map (each wing's grounds and name), the current-room strip, the Suggested next card and the Requests cards. Colours are defined once in `src/lib/wing-colors.ts`. Eman, 2026-12-07.
 
