@@ -99,10 +99,9 @@ function RoomDetail() {
   return (
     <MobileFrame dark>
       <div ref={scrollRef} className="flex flex-1 flex-col overflow-y-auto">
-        <div className="relative flex h-80 shrink-0 flex-col justify-between overflow-hidden p-5 pb-12 pt-14">
-          {/* No room photos (owner, 2026-12-01): the wing's colour and the room-type icon. */}
+        <div className="relative flex h-64 shrink-0 flex-col justify-between overflow-hidden p-5 pb-11 pt-14">
+          {/* The room type's photo (owner, 2026-12-07); the wing colour is the chip. */}
           <RoomArtHero room={room} />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/20" />
           <div className="relative flex items-start justify-between">
             <button
               onClick={back}

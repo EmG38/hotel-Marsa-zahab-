@@ -44,9 +44,20 @@ export function WingDot({ wing, className }: { wing: number; className?: string 
   );
 }
 
-/** Full-bleed wing-colour header for the room screen. */
-export function RoomArtHero({ room, className }: { room: Pick<Room, "wing">; className?: string }) {
+/** Room screen header: the photo for the room's type (owner, 2026-12-07:
+ * the plain colour block was too large and empty), darkened at the bottom so
+ * the room number reads on any photo. Falls back to the wing-colour wash when
+ * a room has no photo. The wing colour stays in the chip on top. */
+export function RoomArtHero({ room, className }: { room: Pick<Room, "wing" | "photo" | "type">; className?: string }) {
   const c = wingHex(room.wing);
+  if (room.photo) {
+    return (
+      <div className={cn("absolute inset-0 overflow-hidden bg-on-surface", className)} aria-hidden="true">
+        <img src={room.photo} alt="" className="h-full w-full object-cover" draggable={false} />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/35" />
+      </div>
+    );
+  }
   return (
     <div
       className={cn("absolute inset-0 overflow-hidden", className)}
