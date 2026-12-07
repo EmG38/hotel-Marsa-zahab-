@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { useHotel, useNow } from "@/lib/hotel-store";
 import { Icon } from "@/components/Icon";
+import { WingDot } from "@/components/housekeeper/RoomArt";
 import { useHkT } from "@/lib/housekeeper-i18n";
 import { categoryById, itemById, lateBy, type GuestOrder } from "@/lib/guest-services";
 import { itemImage } from "@/lib/guest-images";
@@ -76,6 +77,8 @@ export function OrderCard({
   onAdvance: (id: string, s: GuestOrder["status"]) => void;
 }) {
   const t = useHkT();
+  const { roomById } = useHotel();
+  const wing = roomById(o.roomId)?.wing;
   const late = lateBy(o, now) > 0;
   const mins = Math.max(0, Math.floor((now - o.sentAt) / 60_000));
   const hint =
@@ -83,7 +86,8 @@ export function OrderCard({
   return (
     <li className={cn("hk-card bg-surface-container-lowest p-3.5 shadow-soft", late && "ring-1 ring-error/40")}>
       <div className="flex items-center gap-2">
-        <span className="text-title font-semibold text-on-surface">
+        <span className="text-title inline-flex items-center gap-1.5 font-semibold text-on-surface">
+          {wing !== undefined && <WingDot wing={wing} className="size-3" />}
           {t.t("room")} {o.roomNumber}
         </span>
         <span className="text-label-sm text-on-surface-subtle">

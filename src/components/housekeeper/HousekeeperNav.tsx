@@ -7,6 +7,7 @@ import { sortByPriority } from "@/lib/housekeeper-room";
 import { aiPriority } from "@/lib/ai-priority";
 import { useGuestOrderToasts, useRequestBadge } from "@/components/housekeeper/GuestOrders";
 import { wings } from "@/lib/mock-data";
+import { WingDot } from "@/components/housekeeper/RoomArt";
 import { cn } from "@/lib/utils";
 
 /*
@@ -125,7 +126,8 @@ function CurrentRoomStrip({ active }: { active: HkTab }) {
         <span className="text-label-sm block uppercase tracking-wide text-surface/60">
           {cleaning ? t.t("cleaningNow") : t.t("suggestedNext")}
         </span>
-        <span className="block truncate text-label font-semibold">
+        <span className="flex items-center gap-1.5 truncate text-label font-semibold">
+          <WingDot wing={room.wing} />
           {t.t("room")} {room.number}
           <span className="ml-1.5 font-normal text-surface/70">
             {cleaning ? wings[room.wing].name : t.t(`reason_${reason}` as HkDictKey)}

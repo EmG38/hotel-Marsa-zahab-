@@ -9,6 +9,8 @@ import { aiPriority } from "@/lib/ai-priority";
 import type { HkDictKey } from "@/lib/housekeeper-i18n";
 import { HousekeeperNav, useNavClearance, useScrollMemory } from "@/components/housekeeper/HousekeeperNav";
 import { RoomRow } from "@/components/housekeeper/RoomRow";
+import { WingDot } from "@/components/housekeeper/RoomArt";
+import { wingHex } from "@/lib/wing-colors";
 import { RoomsMapView } from "@/components/housekeeper/RoomsMapView";
 import { LoginFlow } from "@/components/housekeeper/LoginFlow";
 import { sortByPriority } from "@/lib/housekeeper-room";
@@ -240,7 +242,11 @@ function RoomsList() {
         {groups.map(({ wing, list, ready, total }) => (
           <section key={wing} className="mt-4" aria-label={wings[wing as 1 | 2 | 3 | 4 | 5]?.name}>
             <div className="flex items-center justify-between py-1">
-              <p className="text-label-sm font-semibold uppercase tracking-wide text-on-surface-subtle">
+              <p
+                className="text-label-sm flex items-center gap-2 font-bold uppercase tracking-wide"
+                style={{ color: `color-mix(in oklab, ${wingHex(wing)} 80%, #1b2530)` }}
+              >
+                <WingDot wing={wing} className="size-3" />
                 {wings[wing as 1 | 2 | 3 | 4 | 5]?.name ?? `${t.t("wing")} ${wing}`}
               </p>
               <p className="text-label-sm text-on-surface-subtle">
@@ -290,7 +296,10 @@ function SuggestedNext() {
             <span className="text-label-sm block uppercase tracking-wide text-surface/60">{t.t("suggestedNext")}</span>
             <span className="block text-lg font-semibold leading-tight">
               {t.t("room")} {next.number}
-              <span className="ml-1.5 text-label-sm font-normal text-surface/70">{wings[next.wing].name}</span>
+              <span className="ml-1.5 inline-flex items-center gap-1 text-label-sm font-normal text-surface/70">
+                <WingDot wing={next.wing} />
+                {wings[next.wing].name}
+              </span>
             </span>
             <span className="text-label-sm block text-primary">{t.t(`reason_${reason}` as HkDictKey)}</span>
           </span>

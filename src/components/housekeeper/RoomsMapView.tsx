@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icon";
 import { aiPriority, aiSort } from "@/lib/ai-priority";
 import { useHkT, type HkDictKey } from "@/lib/housekeeper-i18n";
 import { wings } from "@/lib/mock-data";
+import { WingDot } from "@/components/housekeeper/RoomArt";
 import { cn } from "@/lib/utils";
 
 /** Top-down map of her rooms (moved here from the old /housekeeper/rooms page;
@@ -136,7 +137,8 @@ export function RoomsMapView({ bottomInset }: { bottomInset: number }) {
                 </p>
                 <p className="text-xl font-semibold tracking-tight text-on-surface">
                   {t.t("room")} {focus.number}
-                  <span className="ml-2 text-label-sm font-normal text-on-surface-subtle">
+                  <span className="ml-2 inline-flex items-center gap-1 text-label-sm font-normal text-on-surface-subtle">
+                    <WingDot wing={focus.wing} />
                     {wings[focus.wing].name} · {focus.type}
                   </span>
                 </p>

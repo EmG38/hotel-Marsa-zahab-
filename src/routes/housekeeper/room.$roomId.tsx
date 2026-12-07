@@ -6,7 +6,7 @@ import { useHotel } from "@/lib/hotel-store";
 import { Button, Chip } from "@/components/ui-kit";
 import { Icon } from "@/components/Icon";
 import { MobileFrame } from "@/components/MobileFrame";
-import { RoomArtHero } from "@/components/housekeeper/RoomArt";
+import { RoomArtHero, WingDot } from "@/components/housekeeper/RoomArt";
 import { useHkT, timeAgo } from "@/lib/housekeeper-i18n";
 import { useOnline } from "@/lib/use-online";
 import { wings, skipReasons, zoneLabel } from "@/lib/mock-data";
@@ -112,7 +112,8 @@ function RoomDetail() {
               <Icon name="chevron_left" size={22} />
             </button>
             <div className="flex flex-col items-end gap-1">
-              <span className="text-label-sm rounded-full bg-white/25 px-3 py-1 font-medium text-white">
+              <span className="text-label-sm inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-semibold text-on-surface">
+                <WingDot wing={room.wing} />
                 {wings[room.wing].name}
               </span>
               {room.view === "gulf" && (

@@ -2,6 +2,9 @@
 
 ## 2026-12-07
 
+### Housekeeper app: one colour per wing, no room icons
+- Room cards keep only the wing-colour band (the room-type icons are gone), and the wing colour is the same everywhere a room or wing appears: room cards, the wing headings on Rooms, the room header, the map (each wing's grounds and name), the current-room strip, the Suggested next card and the Requests cards. Colours are defined once in `src/lib/wing-colors.ts`. Eman, 2026-12-07.
+
 ### Housekeeper app: new navigation (Rooms / Requests / Me)
 - The bottom bar is now three tabs. **Rooms** is the home screen: the housekeeper picks any of her assigned rooms, so the list comes first, with a room-number search, status filters with counts (To do, Cleaning, Awaiting check, Ready, All), a "Suggested next" card marked as only a suggestion, rooms grouped by wing, and a List / Map switch. **Requests** lists open guest requests, late first, with a badge on the tab (red when one is late). **Me** has SOS first, then her shift numbers, language, change PIN and sign off.
 - A "current room" strip above the tabs replaces the centre Up next button: it shows the room she is cleaning ("Resume"), or the suggested next room outside the Rooms tab.

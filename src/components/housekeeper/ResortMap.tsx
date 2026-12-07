@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { wingHex } from "@/lib/wing-colors";
 import type { Room, WingId } from "@/lib/hotel-types";
 import { isGuestInside } from "@/lib/ai-priority";
 import { useHkT } from "@/lib/housekeeper-i18n";
@@ -290,10 +291,11 @@ export function ResortMap({
               <polygon
                 key={`${w.no}-${i}`}
                 points={line(h)}
-                fill={C.zone}
-                fillOpacity={0.6}
-                stroke={C.zoneLine}
-                strokeWidth={0.6}
+                fill={wingHex(w.no)}
+                fillOpacity={0.16}
+                stroke={wingHex(w.no)}
+                strokeOpacity={0.55}
+                strokeWidth={0.8}
                 strokeLinejoin="round"
               />
             ),
@@ -389,7 +391,7 @@ export function ResortMap({
             letterSpacing={1.2 * k}
             textAnchor="middle"
             dominantBaseline="middle"
-            fill={C.label}
+            fill={`color-mix(in oklab, ${wingHex(w)} 80%, #1b2530)`}
             stroke="#ffffff"
             strokeWidth={3 * k}
             strokeOpacity={0.85}

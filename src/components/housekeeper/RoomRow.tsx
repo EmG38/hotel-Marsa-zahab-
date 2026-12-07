@@ -6,9 +6,8 @@ import { statusDot, statusLabelKey, statusTextTone } from "@/lib/housekeeper-roo
 import { guestJustLeft, isGuestInside } from "@/lib/ai-priority";
 import { RoomArtTile } from "@/components/housekeeper/RoomArt";
 
-/** One room card — shared by Home, the Wing view and the Needs Attention
- * screen. A wash in the wing's colour with a room-type icon on the left (no
- * photos since 2026-12-01), then a tidy two-line stack — room number + type with the time
+/** One room card on the Rooms tab. A wash in the wing's colour on the left
+ * (no photos since 2026-12-01, no icons since 2026-12-07), then a tidy two-line stack — room number + type with the time
  * on the same row, and a status pill with compact flag chips below. */
 export function RoomRow({
   room,
@@ -25,8 +24,8 @@ export function RoomRow({
       className="relative flex min-h-[84px] w-full items-stretch gap-2.5 overflow-hidden rounded-[22px] bg-surface-container-lowest p-2 pr-2.5 text-left shadow-soft transition-transform active:scale-[0.98]"
     >
       <RoomArtTile room={room} />
-      <span className="relative w-[78px] shrink-0">
-        <span className={cn("absolute left-1 top-1 size-2.5 rounded-full ring-2 ring-white", statusDot[room.status])} />
+      <span className="relative w-[40px] shrink-0">
+        <span className={cn("absolute left-1 top-1 size-3 rounded-full ring-2 ring-white", statusDot[room.status])} />
       </span>
       <div className="relative flex min-w-0 flex-1 flex-col justify-center gap-1.5 py-1">
         <div className="flex items-baseline justify-between gap-2">
